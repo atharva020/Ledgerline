@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   categoryBreakdown,
+  categorySpendingByMonth,
   formatCents,
   formatMonth,
   knownCategories,
@@ -90,6 +91,24 @@ describe('knownCategories / knownMonths', () => {
 
   it('lists months newest first', () => {
     expect(knownMonths(sample)).toEqual(['2024-02', '2024-01']);
+  });
+});
+
+describe('categorySpendingByMonth', () => {
+  it('returns per-month spending aligned with the months list', () => {
+    expect(categorySpendingByMonth(sample, 'Groceries', ['2024-01', '2024-02'])).toEqual([
+      8431, 12000,
+    ]);
+  });
+
+  it('buckets uncategorized spending under Uncategorized', () => {
+    expect(categorySpendingByMonth(sample, 'Uncategorized', ['2024-01', '2024-02'])).toEqual([
+      3250, 0,
+    ]);
+  });
+
+  it('is zero-filled for months with no activity', () => {
+    expect(categorySpendingByMonth(sample, 'Groceries', ['2023-12'])).toEqual([0]);
   });
 });
 

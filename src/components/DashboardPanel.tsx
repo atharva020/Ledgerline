@@ -1,21 +1,25 @@
 import { useMemo, useState } from 'react';
 import {
   categoryBreakdown,
+  categorySpendingByMonth,
   formatCents,
   formatMonth,
+  knownCategories,
   knownMonths,
   monthlyTotals,
   monthOf,
   topMerchants,
 } from '../lib/aggregate.ts';
 import type { AppState } from '../lib/storage.ts';
+import type { AppActions } from '../state/useAppState.ts';
 
 interface Props {
   state: AppState;
+  actions: AppActions;
   onGoToImport: () => void;
 }
 
-export function DashboardPanel({ state, onGoToImport }: Props) {
+export function DashboardPanel({ state, actions, onGoToImport }: Props) {
   const months = useMemo(() => knownMonths(state.transactions), [state.transactions]);
   const [selectedMonth, setSelectedMonth] = useState('');
   const month = selectedMonth || months[0] || '';
@@ -28,6 +32,8 @@ export function DashboardPanel({ state, onGoToImport }: Props) {
   const breakdown = useMemo(() => categoryBreakdown(monthTx), [monthTx]);
   const merchants = useMemo(() => topMerchants(monthTx), [monthTx]);
   const monthTotal = totals.find((t) => t.month === month);
+  // Last 6 known months ascending, for trend sparklines.
+  const trendMonths = useMemo(() => [...months].reverse().slice(-6), [months]);
 
   if (state.transactions.length === 0) {
     return (
@@ -105,10 +111,22 @@ export function DashboardPanel({ state, onGoToImport }: Props) {
               label: b.category,
               value: b.spending,
               detail: `${b.count} transaction${b.count === 1 ? '' : 's'}`,
+              trend:
+                trendMonths.length > 1
+                  ? categorySpendingByMonth(state.transactions, b.category, trendMonths)
+                  : undefined,
             }))}
           />
         )}
+        {trendMonths.length > 1 && (
+          <p className="muted small">
+            Trend lines cover {formatMonth(trendMonths[0] as string)}–
+            {formatMonth(trendMonths[trendMonths.length - 1] as string)}.
+          </p>
+        )}
       </div>
+
+      <BudgetsCard state={state} actions={actions} month={month} breakdown={breakdown} />
 
       <div className="card">
         <h2>Top merchants — {formatMonth(month)}</h2>
@@ -222,16 +240,17 @@ function MonthlyChart({ totals }: MonthlyChartProps) {
 }
 
 interface BarListProps {
-  items: { label: string; value: number; detail: string }[];
+  items: { label: string; value: number; detail: string; trend?: number[] }[];
 }
 
 /** Horizontal bar list where widths are proportional to the largest value. */
 function BarList({ items }: BarListProps) {
   const max = Math.max(1, ...items.map((i) => i.value));
+  const hasTrends = items.some((i) => i.trend);
   return (
     <div>
       {items.map((item) => (
-        <div className="bar-row" key={item.label}>
+        <div className={`bar-row${hasTrends ? ' with-trend' : ''}`} key={item.label}>
           <span
             title={item.label}
             style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
@@ -245,11 +264,182 @@ function BarList({ items }: BarListProps) {
           >
             <div className="bar-fill" style={{ width: `${(item.value / max) * 100}%` }} />
           </div>
+          {hasTrends && (
+            <span className="sparkline-cell">
+              {item.trend && <Sparkline values={item.trend} label={`${item.label} trend`} />}
+            </span>
+          )}
           <span className="num" title={item.detail}>
             {formatCents(item.value)}
           </span>
         </div>
       ))}
+    </div>
+  );
+}
+
+interface SparklineProps {
+  values: number[];
+  label: string;
+}
+
+/** Tiny polyline showing a category's month-over-month spending shape. */
+function Sparkline({ values, label }: SparklineProps) {
+  const width = 72;
+  const height = 20;
+  const max = Math.max(1, ...values);
+  const step = values.length > 1 ? width / (values.length - 1) : width;
+  const points = values
+    .map((v, i) => `${(i * step).toFixed(1)},${(height - 2 - (v / max) * (height - 4)).toFixed(1)}`)
+    .join(' ');
+  return (
+    <svg
+      width={width}
+      height={height}
+      role="img"
+      aria-label={`${label}: ${values.map((v) => formatCents(v)).join(', ')}`}
+    >
+      <polyline
+        points={points}
+        fill="none"
+        stroke="var(--accent)"
+        strokeWidth={1.5}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+interface BudgetsCardProps {
+  state: AppState;
+  actions: AppActions;
+  month: string;
+  breakdown: ReturnType<typeof categoryBreakdown>;
+}
+
+function BudgetsCard({ state, actions, month, breakdown }: BudgetsCardProps) {
+  const [category, setCategory] = useState('');
+  const [amount, setAmount] = useState('');
+  const [budgetError, setBudgetError] = useState<string | null>(null);
+
+  const categories = useMemo(
+    () =>
+      knownCategories(
+        state.transactions,
+        state.rules.map((r) => r.category),
+      ),
+    [state.transactions, state.rules],
+  );
+  const spentByCategory = useMemo(
+    () => new Map(breakdown.map((b) => [b.category, b.spending])),
+    [breakdown],
+  );
+  const budgetEntries = Object.entries(state.budgets).sort(([a], [b]) => a.localeCompare(b));
+
+  function addBudget() {
+    const cat = category.trim();
+    if (cat === '') {
+      setBudgetError('Choose a category first');
+      return;
+    }
+    if (!/^\d+(\.\d{1,2})?$/.test(amount.trim()) || Number(amount) <= 0) {
+      setBudgetError('Budget must be a positive amount like 400 or 250.50');
+      return;
+    }
+    actions.setBudget(cat, Math.round(Number(amount) * 100));
+    actions.notify('success', `Budget set: ${cat} at ${amount}/month.`);
+    setCategory('');
+    setAmount('');
+    setBudgetError(null);
+  }
+
+  return (
+    <div className="card">
+      <h2>Budgets — {formatMonth(month)}</h2>
+      {budgetEntries.length === 0 && (
+        <p className="muted small">
+          No budgets yet. Set a monthly target per category and this card shows how the selected
+          month tracks against it.
+        </p>
+      )}
+      {budgetEntries.map(([cat, budget]) => {
+        const spent = spentByCategory.get(cat) ?? 0;
+        const over = spent > budget;
+        const pct = Math.min(100, (spent / budget) * 100);
+        return (
+          <div className="bar-row" key={cat}>
+            <span>{cat}</span>
+            <div
+              className="bar-track"
+              role="img"
+              aria-label={`${cat}: spent ${formatCents(spent)} of ${formatCents(budget)} budget${over ? ' — over budget' : ''}`}
+            >
+              <div
+                className="bar-fill"
+                style={{
+                  width: `${pct}%`,
+                  background: over ? 'var(--debit)' : 'var(--credit)',
+                }}
+              />
+            </div>
+            <span className={`num ${over ? 'debit' : ''}`}>
+              {formatCents(spent)} / {formatCents(budget)}{' '}
+              <button
+                className="btn btn-secondary btn-small btn-icon"
+                aria-label={`Remove budget for ${cat}`}
+                title="Remove budget"
+                onClick={() => actions.setBudget(cat, null)}
+              >
+                ×
+              </button>
+            </span>
+          </div>
+        );
+      })}
+      <form
+        className="field-row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          addBudget();
+        }}
+      >
+        <label>
+          Category
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            aria-label="Budget category"
+          >
+            <option value="">Choose…</option>
+            {categories
+              .filter((c) => !(c in state.budgets))
+              .map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+          </select>
+        </label>
+        <label>
+          Monthly budget
+          <input
+            type="text"
+            inputMode="decimal"
+            placeholder="400.00"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+          />
+        </label>
+        <button className="btn btn-secondary" type="submit">
+          Set budget
+        </button>
+      </form>
+      {budgetError && (
+        <p className="error-text" role="alert">
+          {budgetError}
+        </p>
+      )}
     </div>
   );
 }

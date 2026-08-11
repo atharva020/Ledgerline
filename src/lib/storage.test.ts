@@ -29,6 +29,7 @@ function sampleState(): AppState {
     rules: [
       { id: 'r1', matchType: 'contains', pattern: 'payroll', category: 'Income', enabled: true },
     ],
+    budgets: { Groceries: 40000 },
   };
 }
 
@@ -109,5 +110,17 @@ describe('validateState', () => {
 
   it('emptyState validates against itself', () => {
     expect(validateState(emptyState())).toEqual(emptyState());
+  });
+
+  it('defaults budgets when missing (pre-budgets exports) and drops bad entries', () => {
+    const withoutBudgets = validateState({ version: 1, transactions: [], rules: [] });
+    expect(withoutBudgets?.budgets).toEqual({});
+    const withBad = validateState({
+      version: 1,
+      transactions: [],
+      rules: [],
+      budgets: { Groceries: 40000, Bad: -5, AlsoBad: 'x', '': 100 },
+    });
+    expect(withBad?.budgets).toEqual({ Groceries: 40000 });
   });
 });

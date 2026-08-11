@@ -58,7 +58,7 @@ export function App() {
 
         <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
           {tab === 'Dashboard' && (
-            <DashboardPanel state={state} onGoToImport={() => setTab('Import')} />
+            <DashboardPanel state={state} actions={actions} onGoToImport={() => setTab('Import')} />
           )}
           {tab === 'Transactions' && <TransactionsPanel state={state} actions={actions} />}
           {tab === 'Rules' && <RulesPanel state={state} actions={actions} />}

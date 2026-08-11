@@ -31,6 +31,8 @@ export interface AppActions {
   updateRule: (rule: Rule) => void;
   deleteRule: (ruleId: string) => void;
   moveRule: (ruleId: string, direction: -1 | 1) => void;
+  /** Set a monthly budget in cents for a category; null removes it. */
+  setBudget: (category: string, cents: number | null) => void;
   replaceState: (next: AppState) => void;
   wipe: () => void;
   notify: (kind: Notice['kind'], text: string) => void;
@@ -175,6 +177,18 @@ export function useAppState(): UseAppStateResult {
     [reapply],
   );
 
+  const setBudget = useCallback((category: string, cents: number | null) => {
+    setState((prev) => {
+      const budgets = { ...prev.budgets };
+      if (cents === null) {
+        delete budgets[category];
+      } else {
+        budgets[category] = cents;
+      }
+      return { ...prev, budgets };
+    });
+  }, []);
+
   const replaceState = useCallback((next: AppState) => {
     skipPersist.current = false;
     setLoadError(null);
@@ -200,6 +214,7 @@ export function useAppState(): UseAppStateResult {
       updateRule,
       deleteRule,
       moveRule,
+      setBudget,
       replaceState,
       wipe,
       notify,

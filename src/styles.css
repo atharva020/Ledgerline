@@ -467,6 +467,16 @@ label {
   font-size: 14px;
 }
 
+.bar-row.with-trend {
+  grid-template-columns: minmax(90px, 160px) 1fr 80px minmax(80px, auto);
+}
+
+.sparkline-cell {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+}
+
 .bar-track {
   background: var(--line-soft);
   border-radius: 3px;
@@ -570,5 +580,13 @@ label {
   .bar-row {
     grid-template-columns: minmax(70px, 100px) 1fr minmax(70px, auto);
     font-size: 13px;
+  }
+
+  .bar-row.with-trend {
+    grid-template-columns: minmax(70px, 100px) 1fr minmax(70px, auto);
+  }
+
+  .sparkline-cell {
+    display: none;
   }
 }

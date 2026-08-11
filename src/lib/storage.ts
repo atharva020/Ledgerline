@@ -7,6 +7,8 @@ export interface AppState {
   version: number;
   transactions: Transaction[];
   rules: Rule[];
+  /** Monthly spending targets per category, in cents (positive numbers). */
+  budgets: Record<string, number>;
 }
 
 export class StorageError extends Error {
@@ -17,7 +19,7 @@ export class StorageError extends Error {
 }
 
 export function emptyState(): AppState {
-  return { version: CURRENT_VERSION, transactions: [], rules: [] };
+  return { version: CURRENT_VERSION, transactions: [], rules: [], budgets: {} };
 }
 
 /**
@@ -145,5 +147,17 @@ export function validateState(v: unknown): AppState | null {
     .map(validateTransaction)
     .filter((t): t is Transaction => t !== null);
   const rules = v.rules.map(validateRule).filter((r): r is Rule => r !== null);
-  return { version: CURRENT_VERSION, transactions, rules };
+  return { version: CURRENT_VERSION, transactions, rules, budgets: validateBudgets(v.budgets) };
+}
+
+/** Budgets were added after v1 shipped; missing or malformed entries default away. */
+function validateBudgets(v: unknown): Record<string, number> {
+  if (!isRecord(v)) return {};
+  const budgets: Record<string, number> = {};
+  for (const [category, cents] of Object.entries(v)) {
+    if (category !== '' && typeof cents === 'number' && Number.isInteger(cents) && cents > 0) {
+      budgets[category] = cents;
+    }
+  }
+  return budgets;
 }

@@ -104,6 +104,26 @@ export function knownMonths(transactions: Transaction[]): string[] {
   return [...set].sort((a, b) => b.localeCompare(a));
 }
 
+/**
+ * Spending (positive cents) for one category across the given months, in the
+ * same order as `months`. Used for trend sparklines.
+ */
+export function categorySpendingByMonth(
+  transactions: Transaction[],
+  category: string,
+  months: string[],
+): number[] {
+  const totals = new Map<string, number>(months.map((m) => [m, 0]));
+  for (const t of transactions) {
+    if (t.amount >= 0) continue;
+    const key = t.category ?? UNCATEGORIZED;
+    if (key !== category) continue;
+    const m = monthOf(t.date);
+    if (totals.has(m)) totals.set(m, (totals.get(m) ?? 0) + -t.amount);
+  }
+  return months.map((m) => totals.get(m) ?? 0);
+}
+
 export function formatCents(cents: number): string {
   const sign = cents < 0 ? '-' : '';
   const abs = Math.abs(cents);
