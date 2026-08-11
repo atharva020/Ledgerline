@@ -23,17 +23,18 @@ npm run dev        # start dev server at http://localhost:5173
 
 ## Scripts
 
-| Command                | What it does                          |
-| ---------------------- | ------------------------------------- |
-| `npm run dev`          | Dev server with hot reload            |
-| `npm run build`        | Typecheck + production build to dist/ |
-| `npm run preview`      | Serve the production build locally    |
-| `npm test`             | Run the test suite once               |
-| `npm run test:watch`   | Run tests in watch mode               |
-| `npm run lint`         | ESLint                                |
-| `npm run typecheck`    | TypeScript, no emit                   |
-| `npm run format`       | Prettier, write                       |
-| `npm run format:check` | Prettier, check only                  |
+| Command                | What it does                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------- |
+| `npm run dev`          | Dev server with hot reload                                                                        |
+| `npm run build`        | Typecheck + production build to dist/                                                             |
+| `npm run preview`      | Serve the production build locally                                                                |
+| `npm test`             | Run the test suite once                                                                           |
+| `npm run test:watch`   | Run tests in watch mode                                                                           |
+| `npm run lint`         | ESLint                                                                                            |
+| `npm run typecheck`    | TypeScript, no emit                                                                               |
+| `npm run format`       | Prettier, write                                                                                   |
+| `npm run format:check` | Prettier, check only                                                                              |
+| `npm run e2e`          | Real-browser smoke test (needs `npx playwright install chromium` once; run `npm run build` first) |
 
 ## Using the app
 

@@ -558,6 +558,10 @@ label {
     padding: 0 12px;
   }
 
+  .wordmark span {
+    display: none;
+  }
+
   .tabs {
     margin-left: 0;
     width: 100%;
