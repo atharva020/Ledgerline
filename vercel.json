@@ -22,8 +22,6 @@
       ]
     }
   ],
-  "rewrites": [
-    { "source": "/launch", "destination": "/index.html" },
-    { "source": "/promo", "destination": "/promo.html" }
-  ]
+  "cleanUrls": true,
+  "rewrites": [{ "source": "/launch", "destination": "/index.html" }]
 }

@@ -34,9 +34,9 @@ export function App() {
         Skip to content
       </a>
       <header className="topbar">
-        <div className="wordmark">
+        <a className="wordmark" href="/promo.html" title="About Ledgerline">
           Ledgerline<span>your statements, your machine</span>
-        </div>
+        </a>
         <nav className="tabs" role="tablist" aria-label="Sections">
           {TABS.map((t) => (
             <button

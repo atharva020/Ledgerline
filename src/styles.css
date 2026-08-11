@@ -114,6 +114,12 @@ body {
   text-transform: uppercase;
   padding: 15px 0 13px;
   white-space: nowrap;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.wordmark:hover span {
+  opacity: 0.85;
 }
 
 .wordmark span {

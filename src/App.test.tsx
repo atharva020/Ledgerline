@@ -32,6 +32,12 @@ describe('App integration', () => {
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main');
   });
 
+  it('makes the wordmark a link to the promotional page', () => {
+    render(<App />);
+    const wordmark = screen.getByRole('link', { name: /ledgerline/i });
+    expect(wordmark).toHaveAttribute('href', '/promo.html');
+  });
+
   it('imports the demo statement end to end and lands on Transactions', async () => {
     const user = userEvent.setup();
     render(<App />);

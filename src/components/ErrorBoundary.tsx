@@ -30,9 +30,9 @@ export class ErrorBoundary extends Component<Props, State> {
     return (
       <div className="app">
         <header className="topbar">
-          <div className="wordmark">
+          <a className="wordmark" href="/promo.html" title="About Ledgerline">
             Ledgerline<span>your statements, your machine</span>
-          </div>
+          </a>
         </header>
         <main className="content">
           <h1 className="panel-title">Something went wrong</h1>
