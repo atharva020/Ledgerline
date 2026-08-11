@@ -62,31 +62,25 @@ export function DashboardPanel({ state, actions, onGoToImport }: Props) {
 
   return (
     <section>
-      <h1 className="panel-title">Dashboard</h1>
-
-      <div className="filters">
-        <label>
-          Month
-          <select
-            value={month}
-            onChange={(e) => setSelectedMonth(e.target.value)}
-            aria-label="Select month for breakdown"
-          >
-            {months.map((m) => (
-              <option key={m} value={m}>
-                {formatMonth(m)}
-              </option>
-            ))}
-          </select>
-        </label>
+      <div className="panel-head panel-head-deep">
+        <h1 className="panel-title">Dashboard</h1>
+        <div className="filters">
+          <label>
+            Month
+            <select
+              value={month}
+              onChange={(e) => setSelectedMonth(e.target.value)}
+              aria-label="Select month for breakdown"
+            >
+              {months.map((m) => (
+                <option key={m} value={m}>
+                  {formatMonth(m)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
       </div>
-
-      {excludedTransfers > 0 && (
-        <p className="muted small">
-          {excludedTransfers} transaction{excludedTransfers === 1 ? '' : 's'} categorized as
-          Transfers {excludedTransfers === 1 ? 'is' : 'are'} excluded from these numbers.
-        </p>
-      )}
 
       <div className="stat-grid">
         <div className="stat">
@@ -108,6 +102,13 @@ export function DashboardPanel({ state, actions, onGoToImport }: Props) {
           <div className="value">{monthTx.length}</div>
         </div>
       </div>
+
+      {excludedTransfers > 0 && (
+        <p className="muted small">
+          {excludedTransfers} transaction{excludedTransfers === 1 ? '' : 's'} categorized as
+          Transfers {excludedTransfers === 1 ? 'is' : 'are'} excluded from these numbers.
+        </p>
+      )}
 
       <div className="dash-grid">
         <div className="card">

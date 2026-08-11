@@ -141,7 +141,69 @@ export function TransactionsPanel({ state, actions, onMakeRule }: Props) {
 
   return (
     <section>
-      <h1 className="panel-title">Transactions</h1>
+      <div className="panel-head">
+        <h1 className="panel-title">Transactions</h1>
+        <div className="filters">
+          <input
+            type="search"
+            placeholder="Search descriptions…"
+            aria-label="Search descriptions"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setVisible(PAGE_SIZE);
+            }}
+          />
+          <select
+            aria-label="Filter by category"
+            value={category}
+            onChange={(e) => {
+              setCategory(e.target.value);
+              setVisible(PAGE_SIZE);
+            }}
+          >
+            <option value="">All categories</option>
+            <option value={UNCATEGORIZED}>Uncategorized</option>
+            {categories.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter by month"
+            value={month}
+            onChange={(e) => {
+              setMonth(e.target.value);
+              setVisible(PAGE_SIZE);
+            }}
+          >
+            <option value="">All months</option>
+            {months.map((m) => (
+              <option key={m} value={m}>
+                {formatMonth(m)}
+              </option>
+            ))}
+          </select>
+          {accounts.length > 1 && (
+            <select
+              aria-label="Filter by account"
+              value={account}
+              onChange={(e) => {
+                setAccount(e.target.value);
+                setVisible(PAGE_SIZE);
+              }}
+            >
+              <option value="">All accounts</option>
+              {accounts.map((a) => (
+                <option key={a} value={a}>
+                  {a}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      </div>
 
       {transferCandidates.length > 0 && (
         <div className="banner-info">
@@ -164,67 +226,6 @@ export function TransactionsPanel({ state, actions, onMakeRule }: Props) {
           </button>
         </div>
       )}
-
-      <div className="filters">
-        <input
-          type="search"
-          placeholder="Search descriptions…"
-          aria-label="Search descriptions"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setVisible(PAGE_SIZE);
-          }}
-        />
-        <select
-          aria-label="Filter by category"
-          value={category}
-          onChange={(e) => {
-            setCategory(e.target.value);
-            setVisible(PAGE_SIZE);
-          }}
-        >
-          <option value="">All categories</option>
-          <option value={UNCATEGORIZED}>Uncategorized</option>
-          {categories.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Filter by month"
-          value={month}
-          onChange={(e) => {
-            setMonth(e.target.value);
-            setVisible(PAGE_SIZE);
-          }}
-        >
-          <option value="">All months</option>
-          {months.map((m) => (
-            <option key={m} value={m}>
-              {formatMonth(m)}
-            </option>
-          ))}
-        </select>
-        {accounts.length > 1 && (
-          <select
-            aria-label="Filter by account"
-            value={account}
-            onChange={(e) => {
-              setAccount(e.target.value);
-              setVisible(PAGE_SIZE);
-            }}
-          >
-            <option value="">All accounts</option>
-            {accounts.map((a) => (
-              <option key={a} value={a}>
-                {a}
-              </option>
-            ))}
-          </select>
-        )}
-      </div>
 
       <p className="muted small">
         {filtered.length} of {state.transactions.length} transactions, net{' '}

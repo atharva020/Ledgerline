@@ -18,6 +18,8 @@
   --display: 'Marcellus', 'Iowan Old Style', Georgia, serif;
   /* Width of the ledger margin (the double red rule) inside sheets. */
   --margin-rule: 34px;
+  /* Guilloché: the woven engraved-line texture from banknote borders. */
+  --guilloche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='28'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.055'%3E%3Cpath d='M0 14 Q20 3 40 14 T80 14 T120 14 T160 14'/%3E%3Cpath d='M0 14 Q20 25 40 14 T80 14 T120 14 T160 14'/%3E%3Cpath d='M0 5 Q20 16 40 5 T80 5 T120 5 T160 5'/%3E%3Cpath d='M0 23 Q20 12 40 23 T80 23 T120 23 T160 23'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 @media (prefers-color-scheme: dark) {
@@ -50,6 +52,27 @@ body {
   font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  /* The full-bleed header band uses viewport-width margins; never let the
+     scrollbar width introduce a horizontal scroll. */
+  overflow-x: hidden;
+}
+
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -52px;
+  z-index: 20;
+  background: var(--card);
+  color: var(--ink);
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  text-decoration: none;
+  transition: top 120ms ease;
+}
+
+.skip-link:focus-visible {
+  top: 8px;
 }
 
 :focus-visible {
@@ -75,15 +98,13 @@ body {
 /* ---- Top bar: the bank's nameplate ---- */
 
 .topbar {
-  background: var(--accent);
+  background: var(--guilloche), var(--accent);
   color: var(--accent-ink);
   padding: 0 24px;
   display: flex;
   align-items: center;
   gap: 24px;
   flex-wrap: wrap;
-  border-bottom: 1px solid var(--accent);
-  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.14);
 }
 
 .wordmark {
@@ -139,17 +160,55 @@ body {
 
 .content {
   width: min(1120px, 100% - 40px);
-  margin: 30px auto 72px;
+  margin: 0 auto 72px;
   flex: 1;
 }
 
+/* The page title sits on a full-bleed continuation of the topbar — one deep
+   green engraved band that opens every page. */
 .panel-title {
   font-family: var(--display);
   font-weight: 400;
-  font-size: 27px;
+  font-size: 31px;
   letter-spacing: 0.01em;
-  color: var(--ink);
+  color: var(--accent-ink);
+  background: var(--guilloche), var(--accent);
+  margin: 0 calc(50% - 50vw) 26px;
+  padding: 24px calc(50vw - 50%) 30px;
+}
+
+/* Variant for pages whose header controls (search, filters) live on the band
+   with the title, like the controls row of a bank statement site. */
+.panel-head {
+  background: var(--guilloche), var(--accent);
+  margin: 0 calc(50% - 50vw) 26px;
+  padding: 24px calc(50vw - 50%) 28px;
+}
+
+.panel-head .panel-title {
+  background: none;
   margin: 0 0 18px;
+  padding: 0;
+}
+
+.panel-head .filters {
+  margin-bottom: 0;
+}
+
+.panel-head .filters label {
+  color: var(--accent-ink);
+  opacity: 0.85;
+}
+
+/* Dashboard: extra band depth so the totals strip can straddle its edge,
+   like a summary slip laid over the desk. */
+.panel-head-deep {
+  padding-bottom: 64px;
+  margin-bottom: -38px;
+}
+
+.panel-head-deep + .stat-grid {
+  box-shadow: 0 10px 24px rgba(24, 35, 29, 0.18);
 }
 
 .dash-grid {
@@ -484,6 +543,13 @@ label > select {
   max-width: min(420px, calc(100vw - 32px));
 }
 
+@keyframes rise-in {
+  from {
+    translate: 0 10px;
+    opacity: 0;
+  }
+}
+
 .notice {
   display: flex;
   align-items: flex-start;
@@ -494,6 +560,7 @@ label > select {
   background: var(--card);
   box-shadow: var(--shadow);
   font-size: 14px;
+  animation: rise-in 200ms ease-out;
 }
 
 .notice-success {
@@ -632,10 +699,18 @@ label > select {
   overflow: hidden;
 }
 
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 .bar-fill {
   height: 100%;
   background: var(--accent);
   min-width: 2px;
+  transform-origin: left;
+  animation: grow-x 480ms cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
 .empty-state {
@@ -742,7 +817,13 @@ label > select {
 
   .content {
     width: calc(100% - 24px);
-    margin-top: 18px;
+  }
+
+  .panel-title {
+    font-size: 24px;
+    padding-top: 16px;
+    padding-bottom: 20px;
+    margin-bottom: 18px;
   }
 
   .card {
@@ -817,9 +898,5 @@ label > select {
 
   .bar-fill {
     background: #2e6b56;
-  }
-
-  .topbar {
-    box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.35);
   }
 }
