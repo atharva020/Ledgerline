@@ -17,6 +17,21 @@ describe('App integration', () => {
     expect(screen.getByRole('tab', { name: 'Import', selected: true })).toBeInTheDocument();
   });
 
+  it('updates the document title as tabs change', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(document.title).toBe('Ledgerline — Import');
+    await user.click(screen.getByRole('tab', { name: 'Settings' }));
+    expect(document.title).toBe('Ledgerline — Settings');
+  });
+
+  it('offers a skip-to-content link targeting the main region', () => {
+    render(<App />);
+    const link = screen.getByRole('link', { name: /skip to content/i });
+    expect(link).toHaveAttribute('href', '#main');
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main');
+  });
+
   it('imports the demo statement end to end and lands on Transactions', async () => {
     const user = userEvent.setup();
     render(<App />);

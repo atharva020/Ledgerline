@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DashboardPanel } from './components/DashboardPanel.tsx';
 import { ImportPanel } from './components/ImportPanel.tsx';
 import { RulesPanel } from './components/RulesPanel.tsx';
@@ -24,8 +24,15 @@ export function App() {
     setTab(next);
   }
 
+  useEffect(() => {
+    document.title = `Ledgerline — ${tab}`;
+  }, [tab]);
+
   return (
     <div className="app">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <header className="topbar">
         <div className="wordmark">
           Ledgerline<span>your statements, your machine</span>
@@ -47,7 +54,7 @@ export function App() {
         </nav>
       </header>
 
-      <div className="content">
+      <main className="content" id="main">
         {loadError && (
           <div className="banner-error" role="alert">
             <span>
@@ -87,7 +94,7 @@ export function App() {
           )}
           {tab === 'Settings' && <SettingsPanel state={state} actions={actions} />}
         </div>
-      </div>
+      </main>
 
       <div className="notices" aria-live="polite">
         {notices.map((n) => (
