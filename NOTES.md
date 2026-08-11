@@ -23,6 +23,8 @@ src/
   components/     one panel per tab; App.tsx holds tab state and notices
 scripts/
   e2e-smoke.mjs   real-browser smoke run (Playwright), writes screenshots
+  make-assets.mjs regenerates committed brand assets (icons, OG card) from
+                  public/favicon.svg — run via `npm run assets`
 ```
 
 Key decisions:
@@ -68,9 +70,15 @@ Dev:
 - `eslint` + `typescript-eslint` + `eslint-plugin-react-hooks` +
   `eslint-plugin-react-refresh` + `@eslint/js` + `globals`, `prettier` — lint and
   format.
-- `playwright` — real-browser smoke test (`npm run e2e`). Not part of `npm test`
-  or CI (browser download is heavyweight); it exists to verify the "no console
-  errors in a real session" requirement and to produce screenshots for review.
+- `playwright` — real-browser smoke test (`npm run e2e`) and brand-asset
+  generation (`npm run assets`). Not part of `npm test` or CI (browser download
+  is heavyweight); it exists to verify the "no console errors in a real
+  session" requirement and to produce screenshots for review.
+- `vite-plugin-pwa` — generates the web app manifest and a precaching service
+  worker at build time. Offline capability is the product promise ("your
+  statements, your machine") made literal: after one visit the app works with
+  no network at all. Hand-rolling a service worker against hashed Vite asset
+  names would be brittle; Workbox's `generateSW` is the boring, correct choice.
 - Deliberately **no** CSV library (format inference is the core feature and needs
   a bespoke parser anyway), no chart library, no state-management library (one
   hook suffices), no router (five tabs, in-page state).
@@ -101,6 +109,35 @@ Dev:
 - **Sorting** is client-side on the filtered set with a stable id tiebreaker,
   ascending/descending toggled per column, communicated via `aria-sort`.
 
+## Production hardening
+
+- **Visual identity** is built on physical ledger paper: Marcellus (an
+  engraved-roman face) for headings, tabular monospace for figures, a double
+  red margin rule on every sheet, and a full-bleed bottle-green header band
+  carrying a guilloché texture (the woven line pattern engraved on banknotes,
+  done as a 700-byte inline SVG tile at 5% opacity). Header controls (month
+  select, search, filters) sit on the band; on the dashboard the totals strip
+  straddles the band edge like a summary slip laid on a desk.
+- **PWA / offline**: `vite-plugin-pwa` precaches the full build (~250 kB
+  including fonts) with auto-updating registration. Installable via the
+  manifest; icons generated from `public/favicon.svg` by `npm run assets`.
+- **SEO / sharing**: full meta set in `index.html` (description, theme-color
+  per color scheme, Open Graph, Twitter card) plus `robots.txt`. The OG card
+  (`public/og.png`) is rendered from a branded HTML template by the assets
+  script. Caveat: `og:image` is a relative URL because the app has no canonical
+  domain yet; some crawlers require an absolute URL, so set one (and a
+  `rel=canonical`) when deploying to a real host.
+- **Resilience**: a top-level React error boundary catches render crashes and
+  shows a recovery screen that reassures the user their data (in localStorage)
+  is untouched. `document.title` tracks the active tab; a skip-to-content link
+  precedes the tab bar.
+- **Deliberately absent**: analytics or any third-party requests (the entire
+  point of the product), and a strict CSP meta tag (the app uses inline style
+  attributes for chart geometry; a real CSP belongs in HTTP headers at the
+  host, where `style-src 'unsafe-inline'` can be scoped properly).
+- Security headers (CSP, HSTS, X-Content-Type-Options) are host configuration;
+  document them in the deploy target rather than faking them in HTML.
+
 ## Known limitations
 
 - **localStorage caps (~5 MB)** bound the ledger to roughly 10–20k transactions.
@@ -129,9 +166,10 @@ Dev:
 ## What I'd do with more time
 
 1. IndexedDB storage with migration from localStorage.
-2. Inline dialog components replacing `prompt`/`confirm`.
-3. Rule preview ("this rule would match 37 transactions") before saving.
-4. Transfer-pair detection (equal/opposite amounts within a few days across
-   accounts) to exclude self-transfers from spending.
-5. OFX/QIF import for banks whose CSV is truly broken.
-6. Playwright suite in CI with a cached browser layer.
+2. Styled dialog components replacing the remaining `window.confirm` calls.
+3. OFX/QIF import for banks whose CSV is truly broken.
+4. Playwright suite in CI with a cached browser layer.
+5. A canonical domain, at which point: absolute `og:image` URL,
+   `rel=canonical`, a sitemap, and host-level security headers.
+6. Update-available toast when the service worker fetches a new version
+   (currently it auto-updates on next load).
