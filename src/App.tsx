@@ -63,10 +63,7 @@ export function App() {
           {tab === 'Transactions' && <TransactionsPanel state={state} actions={actions} />}
           {tab === 'Rules' && <RulesPanel state={state} actions={actions} />}
           {tab === 'Import' && (
-            <ImportPanel
-              actions={actions}
-              onImported={() => setTab('Transactions')}
-            />
+            <ImportPanel actions={actions} onImported={() => setTab('Transactions')} />
           )}
           {tab === 'Settings' && <SettingsPanel state={state} actions={actions} />}
         </div>

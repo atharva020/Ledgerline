@@ -82,7 +82,11 @@ export function newRuleId(): string {
 
 /** Starter rules covering common merchant patterns. All editable/deletable. */
 export function defaultRules(): Rule[] {
-  const make = (pattern: string, category: string, matchType: RuleMatchType = 'contains'): Rule => ({
+  const make = (
+    pattern: string,
+    category: string,
+    matchType: RuleMatchType = 'contains',
+  ): Rule => ({
     id: newRuleId(),
     matchType,
     pattern,

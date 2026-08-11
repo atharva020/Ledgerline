@@ -106,8 +106,8 @@ export function RulesPanel({ state, actions }: Props) {
       <div className="card">
         <h2>{editingId ? 'Edit rule' : 'Add a rule'}</h2>
         <p className="muted small">
-          Rules run top to bottom; the first match wins. They apply immediately to every
-          transaction that you haven't categorized by hand.
+          Rules run top to bottom; the first match wins. They apply immediately to every transaction
+          that you haven't categorized by hand.
         </p>
         <form
           onSubmit={(e) => {
@@ -212,7 +212,8 @@ export function RulesPanel({ state, actions }: Props) {
               <div key={rule.id} className={`rule-row${rule.enabled ? '' : ' rule-disabled'}`}>
                 <span className="muted small num">{i + 1}.</span>
                 <span>
-                  {MATCH_LABELS[rule.matchType]} <code className="rule-pattern">{rule.pattern}</code>
+                  {MATCH_LABELS[rule.matchType]}{' '}
+                  <code className="rule-pattern">{rule.pattern}</code>
                   {rule.minAmount !== undefined && (
                     <span className="muted small"> min {rule.minAmount / 100}</span>
                   )}

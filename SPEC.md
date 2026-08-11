@@ -67,7 +67,7 @@ into a categorized, queryable ledger in seconds, repeatably.
   (parsing/inference/dedupe/rules/aggregation) is pure functions and heavily tested.
 - **ESLint (flat config) + Prettier** — standard hygiene.
 - **No runtime dependencies beyond React.** CSV parsing, charts, and storage are
-  hand-written: the CSV dialect handling *is* the product's core competency, and a
+  hand-written: the CSV dialect handling _is_ the product's core competency, and a
   generic parser wouldn't do format inference anyway. Charts are simple enough that
   SVG beats a 300 kB chart lib. Logged in NOTES.md.
 - **GitHub Actions CI** — lint, typecheck, test, build on push/PR.

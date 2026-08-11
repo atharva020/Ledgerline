@@ -221,7 +221,10 @@ export function TransactionsPanel({ state, actions }: Props) {
                       )}
                     </select>{' '}
                     {t.categorySource === 'manual' && (
-                      <span className="badge badge-manual" title="Set by hand; rules will not change it">
+                      <span
+                        className="badge badge-manual"
+                        title="Set by hand; rules will not change it"
+                      >
                         manual
                       </span>
                     )}

@@ -115,10 +115,7 @@ export interface MergeResult {
 }
 
 /** Merge new transactions into an existing set, dropping ID collisions. */
-export function mergeTransactions(
-  existing: Transaction[],
-  incoming: Transaction[],
-): MergeResult {
+export function mergeTransactions(existing: Transaction[], incoming: Transaction[]): MergeResult {
   const known = new Set(existing.map((t) => t.id));
   const merged = [...existing];
   let added = 0;

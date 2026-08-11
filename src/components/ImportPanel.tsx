@@ -82,10 +82,14 @@ export function ImportPanel({ actions, onImported }: Props) {
     const summary = actions.importTransactions(preview.transactions);
     const parts = [`Imported ${summary.added} transaction${summary.added === 1 ? '' : 's'}`];
     if (summary.skippedDuplicates > 0) {
-      parts.push(`skipped ${summary.skippedDuplicates} duplicate${summary.skippedDuplicates === 1 ? '' : 's'}`);
+      parts.push(
+        `skipped ${summary.skippedDuplicates} duplicate${summary.skippedDuplicates === 1 ? '' : 's'}`,
+      );
     }
     if (preview.issues.length > 0) {
-      parts.push(`${preview.issues.length} row${preview.issues.length === 1 ? '' : 's'} could not be parsed`);
+      parts.push(
+        `${preview.issues.length} row${preview.issues.length === 1 ? '' : 's'} could not be parsed`,
+      );
     }
     actions.notify(summary.added > 0 ? 'success' : 'error', parts.join(', ') + '.');
     setStaged(null);
@@ -211,9 +215,7 @@ export function ImportPanel({ actions, onImported }: Props) {
             Decimal style
             <select
               value={mapping.decimalStyle}
-              onChange={(e) =>
-                updateMapping({ decimalStyle: e.target.value as 'dot' | 'comma' })
-              }
+              onChange={(e) => updateMapping({ decimalStyle: e.target.value as 'dot' | 'comma' })}
             >
               <option value="dot">1,234.56</option>
               <option value="comma">1.234,56</option>
@@ -229,7 +231,9 @@ export function ImportPanel({ actions, onImported }: Props) {
                 if (e.target.value === 'signed') {
                   updateMapping({ amount: { kind: 'signed', column: 0 } });
                 } else {
-                  updateMapping({ amount: { kind: 'debitCredit', debitColumn: 0, creditColumn: 1 } });
+                  updateMapping({
+                    amount: { kind: 'debitCredit', debitColumn: 0, creditColumn: 1 },
+                  });
                 }
               }}
             >

@@ -61,11 +61,7 @@ export function inferMapping(rows: string[][]): InferredMapping {
   }
 
   // Date column: highest date-likeness, header hint as tiebreaker.
-  const dateColumn = pickColumn(
-    dateScores,
-    (c) => HEADER_DATE_HINTS.test(header[c] ?? ''),
-    0.8,
-  );
+  const dateColumn = pickColumn(dateScores, (c) => HEADER_DATE_HINTS.test(header[c] ?? ''), 0.8);
   if (dateColumn === null) {
     throw new InferenceError('Could not find a date column');
   }
@@ -103,8 +99,7 @@ export function inferMapping(rows: string[][]): InferredMapping {
     if (c === dateColumn || amountCols.has(c)) continue;
     const values = column(sample, c);
     const hinted = HEADER_DESC_HINTS.test(header[c] ?? '');
-    const textScore =
-      averageLength(values) + distinctRatio(values) * 20 + (hinted ? 1000 : 0);
+    const textScore = averageLength(values) + distinctRatio(values) * 20 + (hinted ? 1000 : 0);
     if (textScore > bestTextScore) {
       bestTextScore = textScore;
       descriptionColumn = c;
@@ -118,7 +113,15 @@ export function inferMapping(rows: string[][]): InferredMapping {
     ? header.map((h, i) => (h.trim() === '' ? `Column ${i + 1}` : h.trim()))
     : Array.from({ length: columnCount }, (_, i) => `Column ${i + 1}`);
 
-  return { dateColumn, dateFormat, descriptionColumn, amount, hasHeader, decimalStyle, columnLabels };
+  return {
+    dateColumn,
+    dateFormat,
+    descriptionColumn,
+    amount,
+    hasHeader,
+    decimalStyle,
+    columnLabels,
+  };
 }
 
 /**

@@ -163,7 +163,10 @@ function MonthlyChart({ totals }: MonthlyChartProps) {
         height={height}
         role="img"
         aria-label={`Monthly cash flow: ${shown
-          .map((t) => `${formatMonth(t.month)} income ${formatCents(t.income)}, spending ${formatCents(t.spending)}`)
+          .map(
+            (t) =>
+              `${formatMonth(t.month)} income ${formatCents(t.income)}, spending ${formatCents(t.spending)}`,
+          )
           .join('; ')}`}
       >
         <line
@@ -229,7 +232,10 @@ function BarList({ items }: BarListProps) {
     <div>
       {items.map((item) => (
         <div className="bar-row" key={item.label}>
-          <span title={item.label} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <span
+            title={item.label}
+            style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+          >
             {item.label}
           </span>
           <div

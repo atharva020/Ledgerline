@@ -39,10 +39,7 @@ export function SettingsPanel({ state, actions }: Props) {
         `Restored ${next.transactions.length} transactions and ${next.rules.length} rules.`,
       );
     } catch (e) {
-      actions.notify(
-        'error',
-        e instanceof StorageError ? e.message : 'Could not read that file.',
-      );
+      actions.notify('error', e instanceof StorageError ? e.message : 'Could not read that file.');
     }
   }
 

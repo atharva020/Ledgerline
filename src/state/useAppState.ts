@@ -91,23 +91,20 @@ export function useAppState(): UseAppStateResult {
     }
   }, [state, notify]);
 
-  const importTransactions = useCallback(
-    (incoming: Transaction[]): ImportSummary => {
-      let summary: ImportSummary = { added: 0, skippedDuplicates: 0, categorized: 0 };
-      setState((prev) => {
-        const merge = mergeTransactions(prev.transactions, incoming);
-        const ruled = applyRules(merge.merged, prev.rules);
-        summary = {
-          added: merge.added,
-          skippedDuplicates: merge.skippedDuplicates,
-          categorized: ruled.changed,
-        };
-        return { ...prev, transactions: ruled.transactions };
-      });
-      return summary;
-    },
-    [],
-  );
+  const importTransactions = useCallback((incoming: Transaction[]): ImportSummary => {
+    let summary: ImportSummary = { added: 0, skippedDuplicates: 0, categorized: 0 };
+    setState((prev) => {
+      const merge = mergeTransactions(prev.transactions, incoming);
+      const ruled = applyRules(merge.merged, prev.rules);
+      summary = {
+        added: merge.added,
+        skippedDuplicates: merge.skippedDuplicates,
+        categorized: ruled.changed,
+      };
+      return { ...prev, transactions: ruled.transactions };
+    });
+    return summary;
+  }, []);
 
   const setManualCategory = useCallback((txId: string, category: string | null) => {
     setState((prev) => ({

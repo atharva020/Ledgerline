@@ -10,9 +10,12 @@ import { parseCsvAuto } from './parse.ts';
 
 describe('detectHeader', () => {
   it('detects a header row of labels', () => {
-    expect(detectHeader([['Date', 'Description', 'Amount'], ['2024-01-01', 'X', '-1.00']])).toBe(
-      true,
-    );
+    expect(
+      detectHeader([
+        ['Date', 'Description', 'Amount'],
+        ['2024-01-01', 'X', '-1.00'],
+      ]),
+    ).toBe(true);
   });
 
   it('detects the absence of a header', () => {
