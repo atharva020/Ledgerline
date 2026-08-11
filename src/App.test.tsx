@@ -220,6 +220,35 @@ describe('App integration', () => {
     expect(await screen.findByText(/4 of 4 transactions/)).toBeInTheDocument();
   });
 
+  it('"Make rule" opens the Rules tab prefilled from the transaction', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await importDemoStatement(user);
+    const row = (await screen.findByText('TRADER JOES #512')).closest('tr');
+    await user.click(within(row as HTMLElement).getByRole('button', { name: 'Make rule' }));
+
+    expect(screen.getByRole('tab', { name: 'Rules', selected: true })).toBeInTheDocument();
+    expect(screen.getByLabelText('Pattern')).toHaveValue('trader joes #512');
+    expect(screen.getByLabelText('Category', { exact: true })).toHaveValue('Groceries');
+    expect(await screen.findByText(/Matches 1 existing transaction/)).toBeInTheDocument();
+  });
+
+  it('creates a new category inline from the transaction row', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await importDemoStatement(user);
+    const row = (await screen.findByText('AMAZON.COM, INC')).closest('tr');
+    const select = within(row as HTMLElement).getByRole('combobox');
+    await user.selectOptions(select, 'New category…');
+
+    const input = within(row as HTMLElement).getByPlaceholderText('Category name');
+    await user.type(input, 'Gadgets{Enter}');
+
+    const rowAfter = (await screen.findByText('AMAZON.COM, INC')).closest('tr');
+    expect(within(rowAfter as HTMLElement).getByRole('combobox')).toHaveValue('Gadgets');
+    expect(within(rowAfter as HTMLElement).getByText('manual')).toBeInTheDocument();
+  });
+
   it('shows a live match preview while composing a rule', async () => {
     const user = userEvent.setup();
     render(<App />);

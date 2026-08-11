@@ -8,25 +8,27 @@ import {
 } from '../lib/aggregate.ts';
 import type { AppState } from '../lib/storage.ts';
 import type { Transaction } from '../lib/types.ts';
-import { newRuleId } from '../lib/rules.ts';
 import { findTransferCandidates } from '../lib/transfers.ts';
 import type { AppActions } from '../state/useAppState.ts';
 
 interface Props {
   state: AppState;
   actions: AppActions;
+  onMakeRule: (seed: { pattern: string; category: string }) => void;
 }
 
 const PAGE_SIZE = 100;
 const NEW_CATEGORY = '__new__';
 const CLEAR_CATEGORY = '__clear__';
 
-export function TransactionsPanel({ state, actions }: Props) {
+export function TransactionsPanel({ state, actions, onMakeRule }: Props) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
   const [month, setMonth] = useState('');
   const [account, setAccount] = useState('');
   const [visible, setVisible] = useState(PAGE_SIZE);
+  const [addingCategoryFor, setAddingCategoryFor] = useState<string | null>(null);
+  const [newCategoryName, setNewCategoryName] = useState('');
 
   const categories = useMemo(
     () =>
@@ -67,31 +69,20 @@ export function TransactionsPanel({ state, actions }: Props) {
       return;
     }
     if (value === NEW_CATEGORY) {
-      const name = window.prompt('New category name:');
-      if (name && name.trim() !== '') {
-        actions.setManualCategory(tx.id, name.trim());
-      }
+      setAddingCategoryFor(tx.id);
+      setNewCategoryName('');
       return;
     }
     actions.setManualCategory(tx.id, value);
   }
 
-  function makeRuleFrom(tx: Transaction) {
-    const pattern = window.prompt(
-      'Create a rule: transactions whose description contains…',
-      tx.description.toLowerCase(),
-    );
-    if (!pattern || pattern.trim() === '') return;
-    const cat = window.prompt('…get this category:', tx.category ?? '');
-    if (!cat || cat.trim() === '') return;
-    actions.addRule({
-      id: newRuleId(),
-      matchType: 'contains',
-      pattern: pattern.trim(),
-      category: cat.trim(),
-      enabled: true,
-    });
-    actions.notify('success', `Rule created: "${pattern.trim()}" → ${cat.trim()}.`);
+  function commitNewCategory(tx: Transaction) {
+    const name = newCategoryName.trim();
+    if (name !== '') {
+      actions.setManualCategory(tx.id, name);
+    }
+    setAddingCategoryFor(null);
+    setNewCategoryName('');
   }
 
   if (state.transactions.length === 0) {
@@ -231,24 +222,47 @@ export function TransactionsPanel({ state, actions }: Props) {
                   <td className="date-cell">{t.date}</td>
                   <td>{t.description}</td>
                   <td>
-                    <select
-                      aria-label={`Category for ${t.description} on ${t.date}`}
-                      value={t.category ?? ''}
-                      onChange={(e) => changeCategory(t, e.target.value)}
-                    >
-                      <option value="" disabled>
-                        Uncategorized
-                      </option>
-                      {categories.map((c) => (
-                        <option key={c} value={c}>
-                          {c}
+                    {addingCategoryFor === t.id ? (
+                      <input
+                        type="text"
+                        autoFocus
+                        aria-label={`New category name for ${t.description}`}
+                        placeholder="Category name"
+                        maxLength={40}
+                        value={newCategoryName}
+                        onChange={(e) => setNewCategoryName(e.target.value)}
+                        onBlur={() => commitNewCategory(t)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            commitNewCategory(t);
+                          }
+                          if (e.key === 'Escape') {
+                            setAddingCategoryFor(null);
+                            setNewCategoryName('');
+                          }
+                        }}
+                      />
+                    ) : (
+                      <select
+                        aria-label={`Category for ${t.description} on ${t.date}`}
+                        value={t.category ?? ''}
+                        onChange={(e) => changeCategory(t, e.target.value)}
+                      >
+                        <option value="" disabled>
+                          Uncategorized
                         </option>
-                      ))}
-                      <option value={NEW_CATEGORY}>New category…</option>
-                      {(t.categorySource === 'manual' || t.category !== null) && (
-                        <option value={CLEAR_CATEGORY}>Clear (use rules)</option>
-                      )}
-                    </select>{' '}
+                        {categories.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                        <option value={NEW_CATEGORY}>New category…</option>
+                        {(t.categorySource === 'manual' || t.category !== null) && (
+                          <option value={CLEAR_CATEGORY}>Clear (use rules)</option>
+                        )}
+                      </select>
+                    )}{' '}
                     {t.categorySource === 'manual' && (
                       <span
                         className="badge badge-manual"
@@ -264,7 +278,12 @@ export function TransactionsPanel({ state, actions }: Props) {
                   <td>
                     <button
                       className="btn btn-secondary btn-small"
-                      onClick={() => makeRuleFrom(t)}
+                      onClick={() =>
+                        onMakeRule({
+                          pattern: t.description.toLowerCase(),
+                          category: t.category ?? '',
+                        })
+                      }
                       title="Create a categorization rule from this transaction"
                     >
                       Make rule

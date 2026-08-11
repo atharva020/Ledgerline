@@ -9,9 +9,20 @@ import { useAppState } from './state/useAppState.ts';
 const TABS = ['Dashboard', 'Transactions', 'Rules', 'Import', 'Settings'] as const;
 type Tab = (typeof TABS)[number];
 
+export interface RuleSeed {
+  pattern: string;
+  category: string;
+}
+
 export function App() {
   const { state, loadError, notices, actions } = useAppState();
   const [tab, setTab] = useState<Tab>(state.transactions.length === 0 ? 'Import' : 'Dashboard');
+  const [ruleSeed, setRuleSeed] = useState<RuleSeed | null>(null);
+
+  function switchTab(next: Tab) {
+    if (next !== 'Rules') setRuleSeed(null);
+    setTab(next);
+  }
 
   return (
     <div className="app">
@@ -28,7 +39,7 @@ export function App() {
               aria-selected={tab === t}
               aria-controls={`panel-${t}`}
               className="tab"
-              onClick={() => setTab(t)}
+              onClick={() => switchTab(t)}
             >
               {t}
             </button>
@@ -60,8 +71,17 @@ export function App() {
           {tab === 'Dashboard' && (
             <DashboardPanel state={state} actions={actions} onGoToImport={() => setTab('Import')} />
           )}
-          {tab === 'Transactions' && <TransactionsPanel state={state} actions={actions} />}
-          {tab === 'Rules' && <RulesPanel state={state} actions={actions} />}
+          {tab === 'Transactions' && (
+            <TransactionsPanel
+              state={state}
+              actions={actions}
+              onMakeRule={(seed) => {
+                setRuleSeed(seed);
+                setTab('Rules');
+              }}
+            />
+          )}
+          {tab === 'Rules' && <RulesPanel state={state} actions={actions} seed={ruleSeed} />}
           {tab === 'Import' && (
             <ImportPanel actions={actions} onImported={() => setTab('Transactions')} />
           )}

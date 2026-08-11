@@ -7,6 +7,8 @@ import type { AppActions } from '../state/useAppState.ts';
 interface Props {
   state: AppState;
   actions: AppActions;
+  /** Optional prefill (from "Make rule" on a transaction). */
+  seed?: { pattern: string; category: string } | null;
 }
 
 const MATCH_LABELS: Record<RuleMatchType, string> = {
@@ -40,8 +42,10 @@ function draftAmountToCents(raw: string): number | undefined | 'invalid' {
   return Math.round(Number(s) * 100);
 }
 
-export function RulesPanel({ state, actions }: Props) {
-  const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
+export function RulesPanel({ state, actions, seed = null }: Props) {
+  const [draft, setDraft] = useState<Draft>(
+    seed ? { ...EMPTY_DRAFT, pattern: seed.pattern, category: seed.category } : EMPTY_DRAFT,
+  );
   const [draftError, setDraftError] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
 
