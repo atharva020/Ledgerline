@@ -211,7 +211,7 @@ export function ImportPanel({ actions, onImported }: Props) {
             {error}
           </p>
         )}
-        <p className="muted small" style={{ marginTop: 16 }}>
+        <p className="muted small dropzone-note">
           Nothing is uploaded anywhere — the file is parsed in your browser. Want to try the app
           without real data?{' '}
           <button

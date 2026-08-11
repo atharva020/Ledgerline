@@ -109,51 +109,53 @@ export function DashboardPanel({ state, actions, onGoToImport }: Props) {
         </div>
       </div>
 
-      <div className="card">
-        <h2>Monthly cash flow</h2>
-        <MonthlyChart totals={totals} />
-      </div>
+      <div className="dash-grid">
+        <div className="card">
+          <h2>Monthly cash flow</h2>
+          <MonthlyChart totals={totals} />
+        </div>
 
-      <div className="card">
-        <h2>Spending by category — {formatMonth(month)}</h2>
-        {breakdown.length === 0 ? (
-          <p className="muted">No spending recorded in {formatMonth(month)}.</p>
-        ) : (
-          <BarList
-            items={breakdown.map((b) => ({
-              label: b.category,
-              value: b.spending,
-              detail: `${b.count} transaction${b.count === 1 ? '' : 's'}`,
-              trend:
-                trendMonths.length > 1
-                  ? categorySpendingByMonth(analyzed, b.category, trendMonths)
-                  : undefined,
-            }))}
-          />
-        )}
-        {trendMonths.length > 1 && (
-          <p className="muted small">
-            Trend lines cover {formatMonth(trendMonths[0] as string)}–
-            {formatMonth(trendMonths[trendMonths.length - 1] as string)}.
-          </p>
-        )}
-      </div>
+        <div className="card">
+          <h2>Spending by category — {formatMonth(month)}</h2>
+          {breakdown.length === 0 ? (
+            <p className="muted">No spending recorded in {formatMonth(month)}.</p>
+          ) : (
+            <BarList
+              items={breakdown.map((b) => ({
+                label: b.category,
+                value: b.spending,
+                detail: `${b.count} transaction${b.count === 1 ? '' : 's'}`,
+                trend:
+                  trendMonths.length > 1
+                    ? categorySpendingByMonth(analyzed, b.category, trendMonths)
+                    : undefined,
+              }))}
+            />
+          )}
+          {trendMonths.length > 1 && (
+            <p className="muted small">
+              Trend lines cover {formatMonth(trendMonths[0] as string)}–
+              {formatMonth(trendMonths[trendMonths.length - 1] as string)}.
+            </p>
+          )}
+        </div>
 
-      <BudgetsCard state={state} actions={actions} month={month} breakdown={breakdown} />
+        <BudgetsCard state={state} actions={actions} month={month} breakdown={breakdown} />
 
-      <div className="card">
-        <h2>Top merchants — {formatMonth(month)}</h2>
-        {merchants.length === 0 ? (
-          <p className="muted">No spending recorded in {formatMonth(month)}.</p>
-        ) : (
-          <BarList
-            items={merchants.map((m) => ({
-              label: m.merchant,
-              value: m.spending,
-              detail: `${m.count}×`,
-            }))}
-          />
-        )}
+        <div className="card">
+          <h2>Top merchants — {formatMonth(month)}</h2>
+          {merchants.length === 0 ? (
+            <p className="muted">No spending recorded in {formatMonth(month)}.</p>
+          ) : (
+            <BarList
+              items={merchants.map((m) => ({
+                label: m.merchant,
+                value: m.spending,
+                detail: `${m.count}×`,
+              }))}
+            />
+          )}
+        </div>
       </div>
     </section>
   );

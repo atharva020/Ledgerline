@@ -1,33 +1,40 @@
 :root {
   color-scheme: light dark;
-  --paper: #f3f5f1;
-  --card: #fcfdfb;
-  --ink: #182420;
-  --ink-soft: #55665e;
-  --line: #ccd6cd;
-  --line-soft: #e2e8e1;
-  --credit: #1b7f4d;
-  --debit: #b3382e;
-  --accent: #1d4d3e;
-  --accent-ink: #f2f7f4;
+  --paper: #edf0e8;
+  --card: #fcfdf9;
+  --ink: #18231d;
+  --ink-soft: #5b6b62;
+  --line: #c6d0c5;
+  --line-soft: #e3e8df;
+  --credit: #17784b;
+  --debit: #ae392d;
+  --accent: #174536;
+  --accent-ink: #f1f6f2;
+  --rule-red: #c4574a55;
   --focus: #0f62fe;
+  --shadow: 0 1px 2px rgba(24, 35, 29, 0.06), 0 8px 24px -18px rgba(24, 35, 29, 0.4);
   --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
   --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --display: 'Marcellus', 'Iowan Old Style', Georgia, serif;
+  /* Width of the ledger margin (the double red rule) inside sheets. */
+  --margin-rule: 34px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #131c17;
-    --card: #1a2620;
-    --ink: #e4ece6;
+    --paper: #121a15;
+    --card: #19241e;
+    --ink: #e3ebe5;
     --ink-soft: #93a69b;
-    --line: #35453c;
-    --line-soft: #253129;
-    --credit: #55c48c;
-    --debit: #e88379;
-    --accent: #143c30;
+    --line: #33423a;
+    --line-soft: #243029;
+    --credit: #5cc491;
+    --debit: #e8877c;
+    --accent: #12362a;
     --accent-ink: #e9f3ed;
+    --rule-red: #c4574a44;
     --focus: #79aefc;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -18px rgba(0, 0, 0, 0.8);
   }
 }
 
@@ -41,7 +48,8 @@ body {
   color: var(--ink);
   font-family: var(--sans);
   font-size: 15px;
-  line-height: 1.45;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 :focus-visible {
@@ -64,34 +72,36 @@ body {
   flex-direction: column;
 }
 
-/* ---- Top bar ---- */
+/* ---- Top bar: the bank's nameplate ---- */
 
 .topbar {
   background: var(--accent);
   color: var(--accent-ink);
-  padding: 0 20px;
+  padding: 0 24px;
   display: flex;
   align-items: center;
   gap: 24px;
   flex-wrap: wrap;
+  border-bottom: 1px solid var(--accent);
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.14);
 }
 
 .wordmark {
-  font-family: var(--mono);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.35em;
+  font-family: var(--display);
+  font-size: 19px;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
-  padding: 14px 0;
+  padding: 15px 0 13px;
   white-space: nowrap;
 }
 
 .wordmark span {
+  font-family: var(--mono);
   opacity: 0.55;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   font-weight: 400;
-  margin-left: 10px;
-  text-transform: none;
+  margin-left: 14px;
+  text-transform: lowercase;
   font-size: 12px;
 }
 
@@ -106,12 +116,14 @@ body {
   border: 0;
   background: transparent;
   color: var(--accent-ink);
-  opacity: 0.75;
+  opacity: 0.72;
   font: inherit;
   font-size: 14px;
-  padding: 14px 14px 11px;
+  letter-spacing: 0.02em;
+  padding: 17px 14px 13px;
   cursor: pointer;
   border-bottom: 3px solid transparent;
+  transition: opacity 120ms ease;
 }
 
 .tab:hover {
@@ -121,37 +133,72 @@ body {
 .tab[aria-selected='true'] {
   opacity: 1;
   border-bottom-color: var(--accent-ink);
-  font-weight: 600;
 }
 
 /* ---- Layout ---- */
 
 .content {
-  width: min(1080px, 100% - 32px);
-  margin: 24px auto 64px;
+  width: min(1120px, 100% - 40px);
+  margin: 30px auto 72px;
   flex: 1;
 }
 
 .panel-title {
-  font-family: var(--mono);
-  font-size: 13px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-  margin: 0 0 14px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 27px;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  margin: 0 0 18px;
 }
 
+.dash-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.dash-grid .card {
+  margin-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .dash-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Sheets: every card is a page of ledger paper with the double red
+       margin rule down the left — the signature of the whole interface. ---- */
+
 .card {
-  background: var(--card);
+  background:
+    linear-gradient(
+      to right,
+      transparent calc(var(--margin-rule) - 8px),
+      var(--rule-red) calc(var(--margin-rule) - 8px),
+      var(--rule-red) calc(var(--margin-rule) - 7px),
+      transparent calc(var(--margin-rule) - 7px),
+      transparent calc(var(--margin-rule) - 3px),
+      var(--rule-red) calc(var(--margin-rule) - 3px),
+      var(--rule-red) calc(var(--margin-rule) - 2px),
+      transparent calc(var(--margin-rule) - 2px)
+    ),
+    var(--card);
   border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 18px 20px;
+  border-radius: 3px;
+  box-shadow: var(--shadow);
+  padding: 20px 24px 20px calc(var(--margin-rule) + 14px);
   margin-bottom: 18px;
 }
 
 .card h2 {
-  font-size: 16px;
-  margin: 0 0 10px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 19px;
+  letter-spacing: 0.01em;
+  margin: 0 0 12px;
 }
 
 .card h3 {
@@ -173,20 +220,22 @@ body {
   appearance: none;
   font: inherit;
   font-size: 14px;
-  padding: 7px 14px;
-  border-radius: 4px;
+  padding: 7px 16px;
+  border-radius: 2px;
   border: 1px solid var(--accent);
   background: var(--accent);
   color: var(--accent-ink);
   cursor: pointer;
+  letter-spacing: 0.01em;
+  transition: filter 120ms ease;
 }
 
 .btn:hover {
-  filter: brightness(1.12);
+  filter: brightness(1.18);
 }
 
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
   filter: none;
 }
@@ -197,7 +246,7 @@ body {
 }
 
 .btn-secondary:hover {
-  background: rgba(29, 77, 62, 0.08);
+  background: rgba(23, 69, 54, 0.07);
   filter: none;
 }
 
@@ -208,7 +257,7 @@ body {
 }
 
 .btn-danger:hover {
-  background: rgba(179, 56, 46, 0.08);
+  background: rgba(174, 57, 45, 0.07);
   filter: none;
 }
 
@@ -228,12 +277,19 @@ input[type='number'],
 select {
   font: inherit;
   font-size: 14px;
-  padding: 6px 9px;
+  padding: 7px 10px;
   border: 1px solid var(--line);
-  border-radius: 4px;
-  background: #fff;
+  border-radius: 2px;
+  background: var(--card);
   color: var(--ink);
   max-width: 100%;
+  transition: border-color 120ms ease;
+}
+
+input[type='text']:hover,
+input[type='search']:hover,
+select:hover {
+  border-color: var(--ink-soft);
 }
 
 input:invalid {
@@ -241,11 +297,19 @@ input:invalid {
 }
 
 label {
-  font-size: 13px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--ink-soft);
   display: inline-flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
+}
+
+label > input,
+label > select {
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 .field-row {
@@ -253,7 +317,7 @@ label {
   gap: 14px;
   flex-wrap: wrap;
   align-items: flex-end;
-  margin: 10px 0;
+  margin: 12px 0;
 }
 
 .error-text {
@@ -262,7 +326,7 @@ label {
   margin: 6px 0 0;
 }
 
-/* ---- Ledger tables (the signature) ---- */
+/* ---- Ledger tables ---- */
 
 .ledger {
   width: 100%;
@@ -281,6 +345,9 @@ label {
   padding: 8px 10px;
   border-bottom: 2px solid var(--ink);
   white-space: nowrap;
+  background: var(--card);
+  position: sticky;
+  top: 0;
 }
 
 .th-sort {
@@ -300,13 +367,13 @@ label {
 }
 
 .ledger td {
-  padding: 7px 10px;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--line-soft);
   vertical-align: middle;
 }
 
 .ledger tbody tr:hover {
-  background: rgba(29, 77, 62, 0.045);
+  background: rgba(23, 69, 54, 0.045);
 }
 
 .num,
@@ -334,15 +401,22 @@ label {
 
 .table-scroll {
   overflow-x: auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  box-shadow: var(--shadow);
+  padding: 0 6px;
 }
 
 /* ---- Badges ---- */
 
 .badge {
   display: inline-block;
-  font-size: 12px;
-  padding: 1px 8px;
-  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  padding: 1px 8px 2px;
+  border-radius: 2px;
   border: 1px solid var(--line);
   background: var(--paper);
   white-space: nowrap;
@@ -358,30 +432,43 @@ label {
   color: var(--ink-soft);
 }
 
-/* ---- Import dropzone ---- */
+/* ---- Import dropzone: a blank sheet waiting to be filled ---- */
 
 .dropzone {
-  border: 2px dashed var(--line);
-  border-radius: 8px;
+  border: 1px dashed var(--line);
+  border-radius: 3px;
   background: var(--card);
-  padding: 40px 24px;
+  box-shadow: var(--shadow);
+  padding: 56px 24px;
   text-align: center;
   cursor: pointer;
   color: var(--ink-soft);
+  max-width: 640px;
+  margin: 0 auto;
+  transition:
+    border-color 120ms ease,
+    color 120ms ease;
 }
 
 .dropzone.dragover,
 .dropzone:hover {
   border-color: var(--accent);
-  color: var(--accent);
-  background: rgba(29, 77, 62, 0.04);
+  color: var(--ink);
 }
 
 .dropzone strong {
+  font-family: var(--display);
+  font-weight: 400;
   color: var(--ink);
   display: block;
-  font-size: 16px;
-  margin-bottom: 4px;
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+
+.dropzone-note {
+  max-width: 640px;
+  margin: 16px auto 0;
+  text-align: center;
 }
 
 /* ---- Notices ---- */
@@ -402,19 +489,19 @@ label {
   align-items: flex-start;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: 6px;
+  border-radius: 2px;
   border: 1px solid var(--line);
   background: var(--card);
-  box-shadow: 0 4px 16px rgba(24, 36, 32, 0.14);
+  box-shadow: var(--shadow);
   font-size: 14px;
 }
 
 .notice-success {
-  border-left: 4px solid var(--credit);
+  border-left: 3px solid var(--credit);
 }
 
 .notice-error {
-  border-left: 4px solid var(--debit);
+  border-left: 3px solid var(--debit);
 }
 
 .notice button {
@@ -428,9 +515,10 @@ label {
 }
 
 .banner-error {
-  background: #fbeceb;
+  background: var(--card);
   border: 1px solid var(--debit);
-  border-radius: 6px;
+  border-left: 3px solid var(--debit);
+  border-radius: 2px;
   padding: 12px 16px;
   margin-bottom: 18px;
   display: flex;
@@ -442,8 +530,9 @@ label {
 .banner-info {
   background: var(--card);
   border: 1px solid var(--line);
-  border-left: 4px solid var(--accent);
-  border-radius: 6px;
+  border-left: 3px solid var(--accent);
+  border-radius: 2px;
+  box-shadow: var(--shadow);
   padding: 12px 16px;
   margin-bottom: 14px;
   display: flex;
@@ -453,26 +542,32 @@ label {
   font-size: 14px;
 }
 
-/* ---- Dashboard ---- */
+/* ---- Totals strip: one ruled balance line, not four cards ---- */
 
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--ink);
+  border-radius: 0 0 3px 3px;
+  box-shadow: var(--shadow);
   margin-bottom: 18px;
 }
 
 .stat {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 14px 16px;
+  padding: 13px 18px 15px;
+  border-left: 1px solid var(--line-soft);
+}
+
+.stat:first-child {
+  border-left: 0;
 }
 
 .stat .label {
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  font-size: 10.5px;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -480,9 +575,12 @@ label {
 .stat .value {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
-  font-size: 22px;
-  margin-top: 4px;
+  font-size: 24px;
+  margin-top: 5px;
+  letter-spacing: -0.01em;
 }
+
+/* ---- Charts ---- */
 
 .chart-wrap {
   overflow-x: auto;
@@ -491,25 +589,29 @@ label {
 .chart-legend {
   display: flex;
   gap: 18px;
-  font-size: 13px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--ink-soft);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .legend-swatch {
   display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 1px;
   margin-right: 6px;
+  vertical-align: baseline;
 }
 
 .bar-row {
   display: grid;
   grid-template-columns: minmax(90px, 160px) 1fr minmax(80px, auto);
   align-items: center;
-  gap: 10px;
-  padding: 4px 0;
+  gap: 12px;
+  padding: 5px 0;
   font-size: 14px;
 }
 
@@ -525,26 +627,32 @@ label {
 
 .bar-track {
   background: var(--line-soft);
-  border-radius: 3px;
-  height: 14px;
+  border-radius: 1px;
+  height: 12px;
   overflow: hidden;
 }
 
 .bar-fill {
   height: 100%;
   background: var(--accent);
-  border-radius: 3px 0 0 3px;
   min-width: 2px;
 }
 
 .empty-state {
   text-align: center;
-  padding: 48px 20px;
+  padding: 56px 20px;
   color: var(--ink-soft);
 }
 
+.empty-state strong {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 21px;
+  color: var(--ink);
+}
+
 .empty-state p {
-  margin: 6px 0;
+  margin: 8px 0;
 }
 
 /* ---- Filters row ---- */
@@ -554,7 +662,7 @@ label {
   gap: 10px;
   flex-wrap: wrap;
   margin-bottom: 14px;
-  align-items: center;
+  align-items: flex-end;
 }
 
 .filters input[type='search'] {
@@ -568,9 +676,13 @@ label {
   display: flex;
   gap: 10px;
   align-items: center;
-  padding: 8px 0;
+  padding: 9px 0;
   border-bottom: 1px solid var(--line-soft);
   flex-wrap: wrap;
+}
+
+.rule-row:last-of-type {
+  border-bottom: 0;
 }
 
 .rule-pattern {
@@ -578,7 +690,7 @@ label {
   font-size: 13px;
   background: var(--paper);
   border: 1px solid var(--line-soft);
-  border-radius: 4px;
+  border-radius: 2px;
   padding: 2px 7px;
 }
 
@@ -599,9 +711,19 @@ label {
   white-space: nowrap;
 }
 
+/* ---- Small screens ---- */
+
 @media (max-width: 640px) {
+  :root {
+    --margin-rule: 22px;
+  }
+
   .topbar {
     padding: 0 12px;
+  }
+
+  .wordmark {
+    padding: 12px 0 6px;
   }
 
   .wordmark span {
@@ -620,11 +742,15 @@ label {
 
   .content {
     width: calc(100% - 24px);
-    margin-top: 16px;
+    margin-top: 18px;
   }
 
   .card {
-    padding: 14px;
+    padding: 14px 14px 14px calc(var(--margin-rule) + 10px);
+  }
+
+  .stat .value {
+    font-size: 19px;
   }
 
   .bar-row {
@@ -641,8 +767,8 @@ label {
   }
 }
 
-/* Dark-scheme element overrides live after the base rules so they win at
-   equal specificity. Variables are overridden at the top of the file. */
+/* ---- Dark-scheme element overrides (after base rules so they win) ---- */
+
 @media (prefers-color-scheme: dark) {
   input[type='text'],
   input[type='search'],
@@ -674,7 +800,7 @@ label {
   }
 
   .btn-danger:hover {
-    background: rgba(232, 131, 121, 0.12);
+    background: rgba(232, 135, 124, 0.12);
   }
 
   .ledger th {
@@ -686,10 +812,14 @@ label {
   }
 
   .banner-error {
-    background: #3a1f1c;
+    background: #2c1a17;
   }
 
   .bar-fill {
     background: #2e6b56;
+  }
+
+  .topbar {
+    box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.35);
   }
 }

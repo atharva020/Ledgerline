@@ -54,7 +54,11 @@ Key decisions:
 
 Runtime:
 
-- `react`, `react-dom` — the UI framework. Only runtime dependencies.
+- `react`, `react-dom` — the UI framework.
+- `@fontsource/marcellus` — the display face (an engraved-roman in the lettering
+  tradition of banknotes and bank facades) bundled at build time and served from
+  our own origin, so the app stays fully offline-capable; no runtime font CDN.
+  One weight, ~25 kB woff2.
 
 Dev:
 
