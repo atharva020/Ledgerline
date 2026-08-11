@@ -1,6 +1,13 @@
 {
   "headers": [
     {
+      "source": "/share.jpg",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, immutable" },
+        { "key": "Content-Type", "value": "image/jpeg" }
+      ]
+    },
+    {
       "source": "/share.png",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=86400, immutable" },
@@ -14,5 +21,6 @@
         { "key": "Content-Type", "value": "image/png" }
       ]
     }
-  ]
+  ],
+  "rewrites": [{ "source": "/launch", "destination": "/index.html" }]
 }
