@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ledgerline — your statements, your machine</title>
+    <meta
+      name="description"
+      content="A local-first bank statement analyzer. Import CSVs from any bank, categorize spending with rules you control, and see where the money goes — without your data ever leaving your browser."
+    />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#174536" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12362a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ledgerline" />
+    <meta property="og:title" content="Ledgerline — your statements, your machine" />
+    <meta
+      property="og:description"
+      content="A local-first bank statement analyzer. Import CSVs, categorize with rules, see spending insights. Your data never leaves your browser."
+    />
+    <meta property="og:image" content="https://ledgerline.atharvachirde.com/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ledgerline — your statements, your machine" />
+    <meta
+      name="twitter:description"
+      content="A local-first bank statement analyzer. Import CSVs, categorize with rules, see spending insights. Your data never leaves your browser."
+    />
+    <meta name="twitter:image" content="https://ledgerline.atharvachirde.com/share.jpg" />
+
+    <style>
+      @font-face {
+        font-family: 'Marcellus';
+        src: url('/fonts/marcellus.woff2') format('woff2');
+        font-weight: 400;
+        font-display: swap;
+      }
+
+      :root {
+        color-scheme: light dark;
+        --paper: #edf0e8;
+        --card: #fcfdf9;
+        --ink: #18231d;
+        --ink-soft: #5b6b62;
+        --line: #c6d0c5;
+        --credit: #17784b;
+        --debit: #ae392d;
+        --accent: #174536;
+        --accent-ink: #f1f6f2;
+        --rule-red: #c4574a55;
+        --shadow: 0 1px 2px rgba(24, 35, 29, 0.06), 0 8px 24px -18px rgba(24, 35, 29, 0.4);
+        --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+        --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        --display: 'Marcellus', 'Iowan Old Style', Georgia, serif;
+        --guilloche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='28'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.055'%3E%3Cpath d='M0 14 Q20 3 40 14 T80 14 T120 14 T160 14'/%3E%3Cpath d='M0 14 Q20 25 40 14 T80 14 T120 14 T160 14'/%3E%3Cpath d='M0 5 Q20 16 40 5 T80 5 T120 5 T160 5'/%3E%3Cpath d='M0 23 Q20 12 40 23 T80 23 T120 23 T160 23'/%3E%3C/g%3E%3C/svg%3E");
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #121a15;
+          --card: #19241e;
+          --ink: #e3ebe5;
+          --ink-soft: #93a69b;
+          --line: #33423a;
+          --credit: #5cc491;
+          --debit: #e8877c;
+          --accent: #12362a;
+          --accent-ink: #e9f3ed;
+          --rule-red: #c4574a44;
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -18px rgba(0, 0, 0, 0.8);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 16px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      .wrap {
+        width: min(1080px, 100% - 48px);
+        margin: 0 auto;
+      }
+
+      .band {
+        background: var(--guilloche), var(--accent);
+        color: var(--accent-ink);
+      }
+
+      /* ---- Header ---- */
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 18px 0;
+      }
+
+      .wordmark {
+        font-family: var(--display);
+        font-size: 22px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .topbar nav {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .topbar a:not(.btn) {
+        color: var(--accent-ink);
+        text-decoration: none;
+        font-size: 14px;
+        opacity: 0.9;
+      }
+
+      .topbar a:not(.btn):hover {
+        opacity: 1;
+        text-decoration: underline;
+      }
+
+      .btn {
+        display: inline-block;
+        font-family: var(--sans);
+        font-size: 15px;
+        padding: 10px 22px;
+        border-radius: 2px;
+        border: 1px solid var(--accent-ink);
+        text-decoration: none;
+        color: var(--accent-ink);
+        background: transparent;
+        white-space: nowrap;
+      }
+
+      .btn-solid {
+        background: var(--accent-ink);
+        color: var(--accent);
+        border-color: var(--accent-ink);
+        font-weight: 600;
+      }
+
+      .btn:hover {
+        opacity: 0.92;
+        text-decoration: none;
+      }
+
+      /* On paper, buttons invert. */
+      .on-paper .btn {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .on-paper .btn-solid {
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+
+      /* ---- Hero ---- */
+
+      .hero {
+        padding: 56px 0 200px;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 56px;
+        align-items: center;
+      }
+
+      .hero h1 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: clamp(38px, 5vw, 56px);
+        line-height: 1.12;
+        margin: 0 0 18px;
+      }
+
+      .hero p.lede {
+        font-size: 18px;
+        opacity: 0.88;
+        margin: 0 0 30px;
+        max-width: 46ch;
+      }
+
+      .hero .ctas {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .hero .fineprint {
+        margin-top: 18px;
+        font-size: 13px;
+        font-family: var(--mono);
+        letter-spacing: 0.04em;
+        opacity: 0.65;
+      }
+
+      .sheet {
+        background:
+          linear-gradient(
+            to right,
+            transparent 12px,
+            var(--rule-red) 12px,
+            var(--rule-red) 13.5px,
+            transparent 13.5px,
+            transparent 18px,
+            var(--rule-red) 18px,
+            var(--rule-red) 19.5px,
+            transparent 19.5px
+          ),
+          var(--card);
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        padding: 14px 14px 14px 30px;
+        box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5);
+      }
+
+      .sheet img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--line);
+      }
+
+      .hero .sheet {
+        transform: rotate(1.4deg);
+      }
+
+      /* ---- Trust strip (overlaps the hero band edge) ---- */
+
+      .trust {
+        margin-top: -140px;
+        padding-bottom: 64px;
+      }
+
+      .trust-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-top: 2px solid var(--ink);
+        border-radius: 0 0 3px 3px;
+        box-shadow: 0 10px 24px rgba(24, 35, 29, 0.18);
+      }
+
+      .trust-cell {
+        padding: 22px 26px 24px;
+        border-left: 1px solid var(--line);
+      }
+
+      .trust-cell:first-child {
+        border-left: none;
+      }
+
+      .trust-cell .k {
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+
+      .trust-cell .v {
+        font-family: var(--display);
+        font-size: 22px;
+        margin-top: 4px;
+      }
+
+      /* ---- Sections ---- */
+
+      section {
+        padding: 26px 0 60px;
+      }
+
+      .kicker {
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--debit);
+        margin: 0 0 10px;
+      }
+
+      h2 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: clamp(28px, 3.4vw, 38px);
+        line-height: 1.15;
+        margin: 0 0 14px;
+      }
+
+      .section-lede {
+        max-width: 62ch;
+        color: var(--ink-soft);
+        margin: 0 0 36px;
+      }
+
+      /* Steps */
+
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+      }
+
+      .step {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        padding: 24px 24px 26px 40px;
+        box-shadow: var(--shadow);
+        background-image: linear-gradient(
+          to right,
+          transparent 20px,
+          var(--rule-red) 20px,
+          var(--rule-red) 21.5px,
+          transparent 21.5px,
+          transparent 26px,
+          var(--rule-red) 26px,
+          var(--rule-red) 27.5px,
+          transparent 27.5px
+        );
+      }
+
+      .step .num {
+        font-family: var(--display);
+        font-size: 34px;
+        color: var(--debit);
+        line-height: 1;
+      }
+
+      .step h3 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 21px;
+        margin: 10px 0 8px;
+      }
+
+      .step p {
+        margin: 0;
+        color: var(--ink-soft);
+        font-size: 15px;
+      }
+
+      /* Feature ledger table */
+
+      .ledger {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        box-shadow: var(--shadow);
+        padding: 8px 30px;
+        background-image: linear-gradient(
+          to right,
+          transparent 14px,
+          var(--rule-red) 14px,
+          var(--rule-red) 15.5px,
+          transparent 15.5px,
+          transparent 20px,
+          var(--rule-red) 20px,
+          var(--rule-red) 21.5px,
+          transparent 21.5px
+        );
+      }
+
+      .ledger-row {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 24px;
+        padding: 18px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .ledger-row:last-child {
+        border-bottom: none;
+      }
+
+      .ledger-row dt {
+        font-family: var(--display);
+        font-size: 19px;
+        margin: 0;
+      }
+
+      .ledger-row dd {
+        margin: 0;
+        color: var(--ink-soft);
+        font-size: 15px;
+      }
+
+      /* Screens */
+
+      .screens {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        align-items: start;
+      }
+
+      .screens figure {
+        margin: 0;
+      }
+
+      .screens figcaption {
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        margin-top: 12px;
+      }
+
+      /* Final CTA band */
+
+      .cta-band {
+        padding: 72px 0 84px;
+        text-align: center;
+      }
+
+      .cta-band h2 {
+        color: var(--accent-ink);
+        margin-bottom: 10px;
+      }
+
+      .cta-band p {
+        opacity: 0.85;
+        margin: 0 auto 30px;
+        max-width: 52ch;
+      }
+
+      footer {
+        padding: 26px 0 40px;
+        font-size: 13.5px;
+        color: var(--ink-soft);
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      footer a {
+        color: inherit;
+      }
+
+      @media (max-width: 860px) {
+        .hero {
+          padding: 40px 0 170px;
+        }
+
+        .hero-grid {
+          grid-template-columns: 1fr;
+          gap: 40px;
+        }
+
+        .trust-grid,
+        .steps,
+        .screens {
+          grid-template-columns: 1fr;
+        }
+
+        .trust-cell {
+          border-left: none;
+          border-top: 1px solid var(--line);
+        }
+
+        .trust-cell:first-child {
+          border-top: none;
+        }
+
+        .ledger-row {
+          grid-template-columns: 1fr;
+          gap: 4px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="band">
+      <div class="wrap topbar">
+        <div class="wordmark">Ledgerline</div>
+        <nav>
+          <a href="https://github.com/atharva020/Ledgerline">GitHub</a>
+          <a class="btn btn-solid" href="/">Open the app</a>
+        </nav>
+      </div>
+
+      <div class="wrap hero">
+        <div class="hero-grid">
+          <div>
+            <h1>Your statements. Your machine. Nobody else's.</h1>
+            <p class="lede">
+              Ledgerline reads the CSV exports your bank already gives you, works out where the
+              money went, and never sends a byte of it anywhere. No account, no server, no analytics
+              — the entire app runs in your browser.
+            </p>
+            <div class="ctas">
+              <a class="btn btn-solid" href="/">Try it now — it's free</a>
+              <a class="btn" href="https://github.com/atharva020/Ledgerline">Read the source</a>
+            </div>
+            <p class="fineprint">Works offline after first visit · Installable · Open source</p>
+          </div>
+          <div class="sheet">
+            <img
+              src="/promo-dashboard.png"
+              alt="Ledgerline dashboard showing monthly cash flow, spending by category, budgets and top merchants"
+              width="1280"
+              height="900"
+            />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="on-paper">
+      <div class="wrap trust">
+        <div class="trust-grid">
+          <div class="trust-cell">
+            <div class="k">Data uploaded</div>
+            <div class="v">Zero bytes</div>
+          </div>
+          <div class="trust-cell">
+            <div class="k">Accounts &amp; sign-ups</div>
+            <div class="v">None</div>
+          </div>
+          <div class="trust-cell">
+            <div class="k">Trackers &amp; analytics</div>
+            <div class="v">None</div>
+          </div>
+        </div>
+      </div>
+
+      <section class="wrap" id="how">
+        <p class="kicker">How it works</p>
+        <h2>From bank export to answers in three steps</h2>
+        <div class="steps">
+          <div class="step">
+            <div class="num">1</div>
+            <h3>Drop in your CSVs</h3>
+            <p>
+              Any bank, any format. Ledgerline sniffs the delimiter, date order and amount
+              convention automatically — you just confirm the mapping. Overlapping exports
+              de-duplicate themselves.
+            </p>
+          </div>
+          <div class="step">
+            <div class="num">2</div>
+            <h3>Categorize with rules</h3>
+            <p>
+              Write rules like “contains starbucks → Eating out” once; they apply to everything,
+              past and future, with a live preview of what each rule would match. Hand-set
+              categories always win.
+            </p>
+          </div>
+          <div class="step">
+            <div class="num">3</div>
+            <h3>See where it goes</h3>
+            <p>
+              Monthly cash flow, category breakdowns with trends, top merchants, budgets — and
+              transfers between your own accounts detected and kept out of your spending numbers.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap" id="features">
+        <p class="kicker">The details</p>
+        <h2>Built like a ledger, not a landing page</h2>
+        <p class="section-lede">
+          Everything a statement analyzer should do, done carefully — and nothing that phones home.
+        </p>
+        <dl class="ledger">
+          <div class="ledger-row">
+            <dt>Format auto-detection</dt>
+            <dd>
+              Delimiters, DMY/MDY/YMD dates, textual months, European decimals, signed amounts or
+              debit/credit columns — inferred per file, reviewable before anything is saved.
+            </dd>
+          </div>
+          <div class="ledger-row">
+            <dt>Honest de-duplication</dt>
+            <dd>
+              Every transaction gets a content-hash identity, so re-importing an overlapping export
+              adds nothing twice — order-independent and stable across re-exports.
+            </dd>
+          </div>
+          <div class="ledger-row">
+            <dt>Self-transfer detection</dt>
+            <dd>
+              Equal-and-opposite amounts on different accounts within a few days are flagged as
+              transfers and excluded from income and spending, so moving money around doesn't look
+              like spending it.
+            </dd>
+          </div>
+          <div class="ledger-row">
+            <dt>Budgets and trends</dt>
+            <dd>
+              Set monthly targets per category and watch them against actuals, with sparkline trends
+              across your history.
+            </dd>
+          </div>
+          <div class="ledger-row">
+            <dt>Your data stays portable</dt>
+            <dd>
+              One-click JSON backup and restore, plus a clean CSV export of the categorized ledger.
+              It's your data; leaving is as easy as arriving.
+            </dd>
+          </div>
+          <div class="ledger-row">
+            <dt>Works offline</dt>
+            <dd>
+              Installable as an app; after the first visit it loads with no network at all. Dark
+              mode follows your system.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="wrap" id="screens">
+        <p class="kicker">On the desk</p>
+        <h2>Ledger paper, engraved green, tabular figures</h2>
+        <div class="screens">
+          <figure>
+            <div class="sheet">
+              <img
+                src="/promo-transactions.png"
+                alt="Transactions table with search, filters, inline categorization and rule creation"
+                width="1280"
+                height="900"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>Transactions — search, filter, categorize inline</figcaption>
+          </figure>
+          <figure>
+            <div class="sheet">
+              <img
+                src="/promo-dark.png"
+                alt="Ledgerline dashboard in dark mode"
+                width="1280"
+                height="900"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>Dark mode — follows your system</figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+
+    <div class="band cta-band">
+      <div class="wrap">
+        <h2>Your bank already gave you the data.</h2>
+        <p>
+          Export a statement, drop it in, and find out where the money actually went — without
+          telling anyone else.
+        </p>
+        <a class="btn btn-solid" href="/">Open Ledgerline</a>
+      </div>
+    </div>
+
+    <footer class="wrap">
+      <span>Ledgerline — a local-first bank statement analyzer.</span>
+      <span>
+        <a href="https://github.com/atharva020/Ledgerline">Source on GitHub</a> ·
+        <a href="/">Open the app</a>
+      </span>
+    </footer>
+  </body>
+</html>

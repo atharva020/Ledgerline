@@ -9,14 +9,12 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'script-defer',
-      includeAssets: [
-        'favicon.svg',
-        'apple-touch-icon.png',
-        'og.png',
-        'share.png',
-        'share.jpg',
-        'robots.txt',
-      ],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'robots.txt'],
+      workbox: {
+        // The promo page and social-card images are for first-time visitors
+        // and crawlers; keep them out of the app's offline precache.
+        globIgnores: ['**/promo*', '**/share*', '**/og.png', '**/fonts/**'],
+      },
       manifest: {
         name: 'Ledgerline — local-first bank statement analyzer',
         short_name: 'Ledgerline',

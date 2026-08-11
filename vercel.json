@@ -22,5 +22,8 @@
       ]
     }
   ],
-  "rewrites": [{ "source": "/launch", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/launch", "destination": "/index.html" },
+    { "source": "/promo", "destination": "/promo.html" }
+  ]
 }
