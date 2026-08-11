@@ -128,6 +128,60 @@ describe('App integration', () => {
     expect(screen.getByText(/No transactions yet/)).toBeInTheDocument();
   });
 
+  it('dashboard stats agree with the imported amounts', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await importDemoStatement(user);
+    await user.click(screen.getByRole('tab', { name: 'Dashboard' }));
+
+    // Demo statement: income 2500.00; spending 84.31+89.99+32.50+45.00 = 251.80.
+    expect(screen.getByText(/Income · Jan 2024/).parentElement).toHaveTextContent('2,500.00');
+    expect(screen.getByText(/Spending · Jan 2024/).parentElement).toHaveTextContent('251.80');
+    expect(screen.getByText(/Net · Jan 2024/).parentElement).toHaveTextContent('2,248.20');
+  });
+
+  it('export → wipe → restore round-trips through the Settings UI', async () => {
+    const user = userEvent.setup();
+    let capturedJson = '';
+    const origCreate = URL.createObjectURL;
+    const origRevoke = URL.revokeObjectURL;
+    URL.createObjectURL = (blob: Blob | MediaSource) => {
+      void (blob as Blob).text().then((t) => {
+        capturedJson = t;
+      });
+      return 'blob:test';
+    };
+    URL.revokeObjectURL = () => undefined;
+    const origConfirm = window.confirm;
+    window.confirm = () => true;
+
+    try {
+      render(<App />);
+      await importDemoStatement(user);
+      await user.click(screen.getByRole('tab', { name: 'Settings' }));
+      await user.click(screen.getByRole('button', { name: 'Download export' }));
+      await screen.findByText('Export downloaded.');
+      expect(capturedJson).toContain('PAYROLL ACME CORP');
+
+      await user.click(screen.getByRole('button', { name: 'Delete everything' }));
+      expect(screen.getByText(/storing 0 transactions/i)).toBeInTheDocument();
+
+      const fileInput = document.querySelector(
+        'input[type="file"][accept*="json"]',
+      ) as HTMLInputElement;
+      const file = new File([capturedJson], 'export.json', { type: 'application/json' });
+      await user.upload(fileInput, file);
+      expect(await screen.findByText(/Restored 5 transactions/)).toBeInTheDocument();
+
+      await user.click(screen.getByRole('tab', { name: 'Transactions' }));
+      expect(await screen.findByText('PAYROLL ACME CORP')).toBeInTheDocument();
+    } finally {
+      URL.createObjectURL = origCreate;
+      URL.revokeObjectURL = origRevoke;
+      window.confirm = origConfirm;
+    }
+  });
+
   it('filters transactions by search text', async () => {
     const user = userEvent.setup();
     render(<App />);
