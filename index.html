@@ -3,14 +3,42 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ledgerline — local-first bank statement analyzer</title>
     <meta
       name="description"
-      content="Ledgerline: local-first bank statement analyzer. Import CSVs, categorize with rules, see spending insights. Your data never leaves your browser."
+      content="Import bank CSV exports, categorize spending with rules you control, and see where your money goes. Everything runs in your browser — nothing is uploaded, ever."
     />
-    <title>Ledgerline</title>
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#174536" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12362a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ledgerline" />
+    <meta property="og:title" content="Ledgerline — your statements, your machine" />
+    <meta
+      property="og:description"
+      content="A local-first bank statement analyzer. Import CSVs, categorize with rules, see spending insights. Your data never leaves your browser."
+    />
+    <meta property="og:image" content="/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ledgerline — your statements, your machine" />
+    <meta
+      name="twitter:description"
+      content="A local-first bank statement analyzer. Import CSVs, categorize with rules, see spending insights. Your data never leaves your browser."
+    />
+    <meta name="twitter:image" content="/og.png" />
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p style="font-family: system-ui, sans-serif; margin: 3rem auto; max-width: 32rem">
+        Ledgerline runs entirely in your browser — which means it needs JavaScript. Please enable it
+        to use the app. No data is ever sent anywhere.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
