@@ -21,6 +21,28 @@ const PAGE_SIZE = 100;
 const NEW_CATEGORY = '__new__';
 const CLEAR_CATEGORY = '__clear__';
 
+type SortKey = 'date' | 'description' | 'category' | 'amount';
+
+const SORT_LABELS: Record<SortKey, string> = {
+  date: 'Date',
+  description: 'Description',
+  category: 'Category',
+  amount: 'Amount',
+};
+
+function compareBy(key: SortKey, a: Transaction, b: Transaction): number {
+  switch (key) {
+    case 'date':
+      return a.date.localeCompare(b.date);
+    case 'description':
+      return a.description.localeCompare(b.description, undefined, { sensitivity: 'base' });
+    case 'category':
+      return (a.category ?? '\uffff').localeCompare(b.category ?? '\uffff');
+    case 'amount':
+      return a.amount - b.amount;
+  }
+}
+
 export function TransactionsPanel({ state, actions, onMakeRule }: Props) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
@@ -29,6 +51,17 @@ export function TransactionsPanel({ state, actions, onMakeRule }: Props) {
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [addingCategoryFor, setAddingCategoryFor] = useState<string | null>(null);
   const [newCategoryName, setNewCategoryName] = useState('');
+  const [sortKey, setSortKey] = useState<SortKey>('date');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+
+  function toggleSort(key: SortKey) {
+    if (key === sortKey) {
+      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortKey(key);
+      setSortDir(key === 'date' || key === 'amount' ? 'desc' : 'asc');
+    }
+  }
 
   const categories = useMemo(
     () =>
@@ -60,6 +93,13 @@ export function TransactionsPanel({ state, actions, onMakeRule }: Props) {
       return true;
     });
   }, [state.transactions, search, category, month, account]);
+
+  const sorted = useMemo(() => {
+    const sign = sortDir === 'asc' ? 1 : -1;
+    return [...filtered].sort(
+      (a, b) => sign * compareBy(sortKey, a, b) || a.id.localeCompare(b.id),
+    );
+  }, [filtered, sortKey, sortDir]);
 
   const totalCents = useMemo(() => filtered.reduce((acc, t) => acc + t.amount, 0), [filtered]);
 
@@ -205,19 +245,33 @@ export function TransactionsPanel({ state, actions, onMakeRule }: Props) {
           <table className="ledger">
             <thead>
               <tr>
-                <th scope="col">Date</th>
-                <th scope="col">Description</th>
-                <th scope="col">Category</th>
-                <th scope="col" className="num">
-                  Amount
-                </th>
+                {(Object.keys(SORT_LABELS) as SortKey[]).map((key) => (
+                  <th
+                    key={key}
+                    scope="col"
+                    className={key === 'amount' ? 'num' : undefined}
+                    aria-sort={
+                      sortKey === key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined
+                    }
+                  >
+                    <button
+                      type="button"
+                      className="th-sort"
+                      onClick={() => toggleSort(key)}
+                      title={`Sort by ${SORT_LABELS[key].toLowerCase()}`}
+                    >
+                      {SORT_LABELS[key]}
+                      {sortKey === key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ''}
+                    </button>
+                  </th>
+                ))}
                 <th scope="col">
                   <span className="visually-hidden">Actions</span>
                 </th>
               </tr>
             </thead>
             <tbody>
-              {filtered.slice(0, visible).map((t) => (
+              {sorted.slice(0, visible).map((t) => (
                 <tr key={t.id}>
                   <td className="date-cell">{t.date}</td>
                   <td>{t.description}</td>

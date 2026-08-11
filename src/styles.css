@@ -283,6 +283,22 @@ label {
   white-space: nowrap;
 }
 
+.th-sort {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.th-sort:hover {
+  color: var(--ink);
+}
+
 .ledger td {
   padding: 7px 10px;
   border-bottom: 1px solid var(--line-soft);

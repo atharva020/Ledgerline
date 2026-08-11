@@ -86,6 +86,17 @@ Dev:
   overrides live at the end of the stylesheet so they beat base rules at equal
   specificity (that ordering bug was caught by screenshot review, not tests).
 
+## Tier 3 decisions
+
+- **Multi-file queue** stages files sequentially rather than merging blind:
+  every file gets its own inferred mapping and human review, because two exports
+  from different banks in one drop is the _normal_ case, not the edge case.
+- **"Make rule" seeds the existing Rules form** instead of opening a dialog —
+  one form to maintain, and the live match preview immediately shows what the
+  seeded pattern would do.
+- **Sorting** is client-side on the filtered set with a stable id tiebreaker,
+  ascending/descending toggled per column, communicated via `aria-sort`.
+
 ## Known limitations
 
 - **localStorage caps (~5 MB)** bound the ledger to roughly 10–20k transactions.
@@ -102,9 +113,11 @@ Dev:
 - **Single currency assumption.** Amounts are parsed numerically; a EUR and a USD
   account imported together will sum meaninglessly. Multi-currency needs a
   currency field per account and per-currency dashboards.
-- **`window.prompt`/`confirm` for quick flows** ("Make rule", new category,
-  destructive confirmations). Native dialogs are keyboard-accessible and honest,
-  but styled inline dialogs would look better and allow richer input.
+- **`window.confirm` for destructive confirmations** (delete everything, restore
+  over existing data, reset corrupt storage). Native confirms are keyboard
+  accessible and unfakeable, but a styled dialog would match the rest of the UI.
+  The former `prompt`-based flows (make rule, new category) were replaced with
+  inline UI in tier 3.
 - **No transaction deletion/editing** beyond category. By design (the ledger
   mirrors the bank), but a "hide transfer pairs" feature would improve the
   spending numbers for people who move money between own accounts.

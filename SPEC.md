@@ -111,6 +111,22 @@ Tier 2 definition of done: each feature test-covered at the logic level, the
 transfer exclusion reflected in dashboard tests, and the full pipeline
 (lint/format/typecheck/test/build/e2e) still green.
 
+## Tier 3 (added after tier 2 was met)
+
+- **Multi-file import queue**: drop several CSVs at once; each is reviewed in
+  turn with its own inferred mapping, with per-file skip. Unparseable files are
+  reported without blocking the rest of the batch.
+- **Inline flows replace `window.prompt`**: "Make rule" jumps to the Rules tab
+  with the form prefilled from the transaction; "New category…" becomes an
+  inline text input in the table row.
+- **Column sorting** on the transactions table (date, description, category,
+  amount) with `aria-sort` — closing a gap against the original must-have
+  wording ("sortable/filterable").
+
+Tier 3 definition of done: integration tests cover the multi-file queue
+(including skip), the prefilled rule flow, the inline category input, and
+sorting; pipeline green.
+
 ## Alternatives considered and rejected
 
 1. **Flaky-test detective (parses JUnit XML across CI runs, ranks flaky tests)** —

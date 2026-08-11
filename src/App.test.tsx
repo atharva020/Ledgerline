@@ -317,6 +317,21 @@ describe('App integration', () => {
     expect(screen.getByText(/Spending · Jan 2024/).parentElement).toHaveTextContent('20.00');
   });
 
+  it('sorts by amount when the column header is clicked', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await importDemoStatement(user);
+    await screen.findByText('PAYROLL ACME CORP');
+
+    await user.click(screen.getByRole('button', { name: /^Amount/ }));
+    let rows = screen.getAllByRole('row').slice(1);
+    expect(rows[0]).toHaveTextContent('PAYROLL ACME CORP');
+
+    await user.click(screen.getByRole('button', { name: /^Amount/ }));
+    rows = screen.getAllByRole('row').slice(1);
+    expect(rows[0]).toHaveTextContent('COMCAST CABLE');
+  });
+
   it('filters transactions by search text', async () => {
     const user = userEvent.setup();
     render(<App />);
