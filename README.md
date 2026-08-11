@@ -56,7 +56,6 @@ All data is stored in your browser's `localStorage` under the `ledgerline/*` key
 
 The build ships as an installable PWA: a service worker precaches the app (fonts
 included), so after one visit Ledgerline works fully offline — fitting, for an
-app whose promise is that nothing ever leaves your machine. `index.html` carries
-the full SEO/social meta set; see the "Production hardening" section of
-[NOTES.md](./NOTES.md) for what to configure at the hosting layer (canonical
-URL, absolute `og:image`, security headers).
+app whose promise is that nothing ever leaves your machine. Live at
+[ledgerline.atharvachirde.com](https://ledgerline.atharvachirde.com). `index.html`
+carries the full SEO/social meta set with absolute Open Graph URLs.

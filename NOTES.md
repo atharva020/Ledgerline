@@ -124,9 +124,9 @@ Dev:
 - **SEO / sharing**: full meta set in `index.html` (description, theme-color
   per color scheme, Open Graph, Twitter card) plus `robots.txt`. The OG card
   (`public/og.png`) is rendered from a branded HTML template by the assets
-  script. Caveat: `og:image` is a relative URL because the app has no canonical
-  domain yet; some crawlers require an absolute URL, so set one (and a
-  `rel=canonical`) when deploying to a real host.
+  script. Image and canonical URLs are absolute
+  (`https://ledgerline.atharvachirde.com`) — Twitter/X and most messengers
+  refuse relative `og:image` paths.
 - **Resilience**: a top-level React error boundary catches render crashes and
   shows a recovery screen that reassures the user their data (in localStorage)
   is untouched. `document.title` tracks the active tab; a skip-to-content link
@@ -169,7 +169,6 @@ Dev:
 2. Styled dialog components replacing the remaining `window.confirm` calls.
 3. OFX/QIF import for banks whose CSV is truly broken.
 4. Playwright suite in CI with a cached browser layer.
-5. A canonical domain, at which point: absolute `og:image` URL,
-   `rel=canonical`, a sitemap, and host-level security headers.
+5. A sitemap, and host-level security headers (CSP, Referrer-Policy) at Vercel.
 6. Update-available toast when the service worker fetches a new version
    (currently it auto-updates on next load).
