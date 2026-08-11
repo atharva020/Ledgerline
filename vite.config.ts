@@ -9,7 +9,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'script-defer',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'og.png', 'robots.txt'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'og.png', 'share.png', 'robots.txt'],
       manifest: {
         name: 'Ledgerline — local-first bank statement analyzer',
         short_name: 'Ledgerline',

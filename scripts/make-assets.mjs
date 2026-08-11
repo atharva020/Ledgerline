@@ -7,6 +7,7 @@
  *
  * Run with: npm run assets
  */
+import { copyFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -116,6 +117,7 @@ await page.setViewportSize({ width: 1200, height: 630 });
 await page.setContent(ogHtml, { waitUntil: 'networkidle' });
 await page.evaluate(() => document.fonts.ready);
 await page.screenshot({ path: path.join(pub, 'og.png') });
-console.log('wrote public/og.png');
+copyFileSync(path.join(pub, 'og.png'), path.join(pub, 'share.png'));
+console.log('wrote public/og.png and public/share.png');
 
 await browser.close();
