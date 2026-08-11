@@ -22,49 +22,90 @@ interface Props {
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
+interface QueuedFile {
+  fileName: string;
+  text: string;
+}
+
 export function ImportPanel({ actions, onImported }: Props) {
   const [staged, setStaged] = useState<Staged | null>(null);
+  const [queue, setQueue] = useState<QueuedFile[]>([]);
+  const [queueTotal, setQueueTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  // Whether any file in the current batch actually added transactions.
+  const batchAdded = useRef(false);
 
-  async function stageFile(file: File) {
+  async function stageFiles(files: File[]) {
     setError(null);
-    if (file.size > MAX_FILE_BYTES) {
-      setError(`"${file.name}" is ${(file.size / 1024 / 1024).toFixed(1)} MB — max is 10 MB.`);
-      return;
-    }
     setReading(true);
-    try {
-      const text = await file.text();
-      stageText(file.name, text);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not read the file');
-    } finally {
-      setReading(false);
+    const readable: QueuedFile[] = [];
+    const problems: string[] = [];
+    for (const file of files) {
+      if (file.size > MAX_FILE_BYTES) {
+        problems.push(
+          `"${file.name}" is ${(file.size / 1024 / 1024).toFixed(1)} MB — max is 10 MB`,
+        );
+        continue;
+      }
+      try {
+        readable.push({ fileName: file.name, text: await file.text() });
+      } catch (e) {
+        problems.push(
+          `"${file.name}" could not be read${e instanceof Error ? `: ${e.message}` : ''}`,
+        );
+      }
     }
+    setReading(false);
+    if (problems.length > 0) {
+      setError(problems.join('. ') + '.');
+    }
+    if (readable.length === 0) return;
+    setQueueTotal(readable.length);
+    advanceQueue(readable, readable.length);
   }
 
-  function stageText(fileName: string, text: string) {
-    try {
-      const { rows } = parseCsvAuto(text);
-      const inferred = inferMapping(rows);
-      setStaged({
-        fileName,
-        rows,
-        columnLabels: inferred.columnLabels,
-        mapping: inferred,
-        account: fileName.replace(/\.\w+$/, ''),
-      });
-      setError(null);
-    } catch (e) {
-      if (e instanceof CsvError || e instanceof InferenceError) {
-        setError(`Could not import "${fileName}": ${e.message}`);
-      } else {
-        setError(`Could not import "${fileName}": unexpected error`);
+  /** Stage the first parseable file in the queue; report the ones that fail. */
+  function advanceQueue(pending: QueuedFile[], total: number) {
+    const problems: string[] = [];
+    let rest = pending;
+    while (rest.length > 0) {
+      const next = rest[0] as QueuedFile;
+      rest = rest.slice(1);
+      try {
+        const { rows } = parseCsvAuto(next.text);
+        const inferred = inferMapping(rows);
+        setStaged({
+          fileName: next.fileName,
+          rows,
+          columnLabels: inferred.columnLabels,
+          mapping: inferred,
+          account: next.fileName.replace(/\.\w+$/, ''),
+        });
+        setQueue(rest);
+        if (problems.length > 0) {
+          actions.notify('error', `Could not import ${problems.join('; ')}.`);
+        }
+        return;
+      } catch (e) {
+        const reason =
+          e instanceof CsvError || e instanceof InferenceError ? e.message : 'unexpected error';
+        problems.push(`"${next.fileName}" (${reason})`);
       }
-      setStaged(null);
+    }
+    setStaged(null);
+    setQueue([]);
+    setQueueTotal(0);
+    if (problems.length > 0) {
+      const message = `Could not import ${problems.join('; ')}.`;
+      // When nothing was staged show the error inline; otherwise as a notice.
+      if (total === problems.length) {
+        setError(message);
+      } else {
+        actions.notify('error', message);
+      }
     }
   }
 
@@ -92,8 +133,26 @@ export function ImportPanel({ actions, onImported }: Props) {
       );
     }
     actions.notify(summary.added > 0 ? 'success' : 'error', parts.join(', ') + '.');
+    if (summary.added > 0) batchAdded.current = true;
+    if (queue.length > 0) {
+      advanceQueue(queue, queueTotal);
+      return;
+    }
     setStaged(null);
-    if (summary.added > 0) onImported();
+    setQueueTotal(0);
+    if (batchAdded.current) onImported();
+    batchAdded.current = false;
+  }
+
+  function cancelStaged() {
+    if (queue.length > 0) {
+      advanceQueue(queue, queueTotal);
+      return;
+    }
+    setStaged(null);
+    setQueueTotal(0);
+    if (batchAdded.current) onImported();
+    batchAdded.current = false;
   }
 
   function updateMapping(patch: Partial<ImportMapping>) {
@@ -124,24 +183,26 @@ export function ImportPanel({ actions, onImported }: Props) {
           onDrop={(e) => {
             e.preventDefault();
             setDragOver(false);
-            const file = e.dataTransfer.files[0];
-            if (file) void stageFile(file);
+            const files = [...e.dataTransfer.files];
+            if (files.length > 0) void stageFiles(files);
           }}
         >
-          <strong>{reading ? 'Reading file…' : 'Drop a CSV export here'}</strong>
-          or click to choose a file. Ledgerline detects the format automatically — delimiter, date
-          order, and amount convention — and you can adjust the mapping before anything is saved.
+          <strong>{reading ? 'Reading files…' : 'Drop CSV exports here'}</strong>
+          or click to choose files — several at once is fine, they're reviewed one by one.
+          Ledgerline detects each file's format automatically (delimiter, date order, amount
+          convention) and you can adjust the mapping before anything is saved.
         </div>
         <input
           ref={fileInput}
           type="file"
+          multiple
           accept=".csv,.txt,.tsv,text/csv,text/plain"
           className="visually-hidden"
           aria-hidden="true"
           tabIndex={-1}
           onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) void stageFile(file);
+            const files = [...(e.target.files ?? [])];
+            if (files.length > 0) void stageFiles(files);
             e.target.value = '';
           }}
         />
@@ -155,7 +216,10 @@ export function ImportPanel({ actions, onImported }: Props) {
           without real data?{' '}
           <button
             className="btn btn-secondary btn-small"
-            onClick={() => stageText('demo-statement.csv', FIXTURE_US_COMMA)}
+            onClick={() => {
+              setQueueTotal(1);
+              advanceQueue([{ fileName: 'demo-statement.csv', text: FIXTURE_US_COMMA }], 1);
+            }}
           >
             Load a demo statement
           </button>
@@ -173,7 +237,10 @@ export function ImportPanel({ actions, onImported }: Props) {
 
   return (
     <section>
-      <h1 className="panel-title">Review import — {staged.fileName}</h1>
+      <h1 className="panel-title">
+        Review import — {staged.fileName}
+        {queueTotal > 1 ? ` (file ${queueTotal - queue.length} of ${queueTotal})` : ''}
+      </h1>
 
       <div className="card">
         <h2>Column mapping</h2>
@@ -384,8 +451,8 @@ export function ImportPanel({ actions, onImported }: Props) {
         >
           Import {preview?.transactions.length ?? 0} transactions
         </button>
-        <button className="btn btn-secondary" onClick={() => setStaged(null)}>
-          Cancel
+        <button className="btn btn-secondary" onClick={cancelStaged}>
+          {queue.length > 0 ? 'Skip this file' : 'Cancel'}
         </button>
       </div>
     </section>

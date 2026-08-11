@@ -50,7 +50,7 @@ try {
   page.on('pageerror', (err) => consoleErrors.push(`pageerror: ${err.message}`));
 
   await page.goto(BASE);
-  await page.getByText('Drop a CSV export here').waitFor();
+  await page.getByText('Drop CSV exports here').waitFor();
   await page.screenshot({ path: `${SHOT_DIR}01-import-empty.png` });
 
   // Import the demo statement.
