@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   --paper: #f3f5f1;
   --card: #fcfdfb;
   --ink: #182420;
@@ -13,6 +13,22 @@
   --focus: #0f62fe;
   --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
   --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #131c17;
+    --card: #1a2620;
+    --ink: #e4ece6;
+    --ink-soft: #93a69b;
+    --line: #35453c;
+    --line-soft: #253129;
+    --credit: #55c48c;
+    --debit: #e88379;
+    --accent: #143c30;
+    --accent-ink: #e9f3ed;
+    --focus: #79aefc;
+  }
 }
 
 * {
@@ -407,6 +423,20 @@ label {
   flex-wrap: wrap;
 }
 
+.banner-info {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+
 /* ---- Dashboard ---- */
 
 .stat-grid {
@@ -592,5 +622,58 @@ label {
 
   .sparkline-cell {
     display: none;
+  }
+}
+
+/* Dark-scheme element overrides live after the base rules so they win at
+   equal specificity. Variables are overridden at the top of the file. */
+@media (prefers-color-scheme: dark) {
+  input[type='text'],
+  input[type='search'],
+  input[type='number'],
+  select {
+    background: #101813;
+    color: var(--ink);
+  }
+
+  .btn {
+    border-color: #2e6b56;
+    background: #2e6b56;
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: #7cc1a5;
+    border-color: #2e6b56;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(124, 193, 165, 0.1);
+  }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--debit);
+    border-color: var(--debit);
+  }
+
+  .btn-danger:hover {
+    background: rgba(232, 131, 121, 0.12);
+  }
+
+  .ledger th {
+    border-bottom-color: var(--ink-soft);
+  }
+
+  .ledger tbody tr:hover {
+    background: rgba(124, 193, 165, 0.07);
+  }
+
+  .banner-error {
+    background: #3a1f1c;
+  }
+
+  .bar-fill {
+    background: #2e6b56;
   }
 }

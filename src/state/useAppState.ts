@@ -27,6 +27,8 @@ export interface AppActions {
   importTransactions: (incoming: Transaction[]) => ImportSummary;
   setManualCategory: (txId: string, category: string | null) => void;
   clearManualCategory: (txId: string) => void;
+  /** Manually categorize a batch of transactions as Transfers. */
+  markAsTransfers: (txIds: string[]) => void;
   addRule: (rule: Rule) => void;
   updateRule: (rule: Rule) => void;
   deleteRule: (ruleId: string) => void;
@@ -126,6 +128,16 @@ export function useAppState(): UseAppStateResult {
     });
   }, []);
 
+  const markAsTransfers = useCallback((txIds: string[]) => {
+    const ids = new Set(txIds);
+    setState((prev) => ({
+      ...prev,
+      transactions: prev.transactions.map((t) =>
+        ids.has(t.id) ? { ...t, category: 'Transfers', categorySource: 'manual' } : t,
+      ),
+    }));
+  }, []);
+
   const reapply = useCallback((prev: AppState, rules: Rule[]): AppState => {
     return { ...prev, rules, transactions: applyRules(prev.transactions, rules).transactions };
   }, []);
@@ -210,6 +222,7 @@ export function useAppState(): UseAppStateResult {
       importTransactions,
       setManualCategory,
       clearManualCategory,
+      markAsTransfers,
       addRule,
       updateRule,
       deleteRule,

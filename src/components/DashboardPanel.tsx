@@ -24,10 +24,16 @@ export function DashboardPanel({ state, actions, onGoToImport }: Props) {
   const [selectedMonth, setSelectedMonth] = useState('');
   const month = selectedMonth || months[0] || '';
 
-  const totals = useMemo(() => monthlyTotals(state.transactions), [state.transactions]);
+  // Money moved between your own accounts is neither income nor spending.
+  const analyzed = useMemo(
+    () => state.transactions.filter((t) => t.category !== 'Transfers'),
+    [state.transactions],
+  );
+  const excludedTransfers = state.transactions.length - analyzed.length;
+  const totals = useMemo(() => monthlyTotals(analyzed), [analyzed]);
   const monthTx = useMemo(
-    () => state.transactions.filter((t) => monthOf(t.date) === month),
-    [state.transactions, month],
+    () => analyzed.filter((t) => monthOf(t.date) === month),
+    [analyzed, month],
   );
   const breakdown = useMemo(() => categoryBreakdown(monthTx), [monthTx]);
   const merchants = useMemo(() => topMerchants(monthTx), [monthTx]);
@@ -75,6 +81,13 @@ export function DashboardPanel({ state, actions, onGoToImport }: Props) {
         </label>
       </div>
 
+      {excludedTransfers > 0 && (
+        <p className="muted small">
+          {excludedTransfers} transaction{excludedTransfers === 1 ? '' : 's'} categorized as
+          Transfers {excludedTransfers === 1 ? 'is' : 'are'} excluded from these numbers.
+        </p>
+      )}
+
       <div className="stat-grid">
         <div className="stat">
           <div className="label">Income · {formatMonth(month)}</div>
@@ -113,7 +126,7 @@ export function DashboardPanel({ state, actions, onGoToImport }: Props) {
               detail: `${b.count} transaction${b.count === 1 ? '' : 's'}`,
               trend:
                 trendMonths.length > 1
-                  ? categorySpendingByMonth(state.transactions, b.category, trendMonths)
+                  ? categorySpendingByMonth(analyzed, b.category, trendMonths)
                   : undefined,
             }))}
           />

@@ -9,6 +9,7 @@ import {
 import type { AppState } from '../lib/storage.ts';
 import type { Transaction } from '../lib/types.ts';
 import { newRuleId } from '../lib/rules.ts';
+import { findTransferCandidates } from '../lib/transfers.ts';
 import type { AppActions } from '../state/useAppState.ts';
 
 interface Props {
@@ -38,6 +39,11 @@ export function TransactionsPanel({ state, actions }: Props) {
   const months = useMemo(() => knownMonths(state.transactions), [state.transactions]);
   const accounts = useMemo(
     () => [...new Set(state.transactions.map((t) => t.account))].sort(),
+    [state.transactions],
+  );
+
+  const transferCandidates = useMemo(
+    () => findTransferCandidates(state.transactions),
     [state.transactions],
   );
 
@@ -105,6 +111,29 @@ export function TransactionsPanel({ state, actions }: Props) {
   return (
     <section>
       <h1 className="panel-title">Transactions</h1>
+
+      {transferCandidates.length > 0 && (
+        <div className="banner-info">
+          <span>
+            {transferCandidates.length} transaction{transferCandidates.length === 1 ? '' : 's'} look
+            like transfers between your own accounts (equal and opposite amounts, a few days apart).
+            Categorizing them as Transfers keeps them out of your spending numbers.
+          </span>
+          <button
+            className="btn btn-secondary btn-small"
+            onClick={() => {
+              actions.markAsTransfers(transferCandidates);
+              actions.notify(
+                'success',
+                `${transferCandidates.length} transactions categorized as Transfers.`,
+              );
+            }}
+          >
+            Categorize as Transfers
+          </button>
+        </div>
+      )}
+
       <div className="filters">
         <input
           type="search"

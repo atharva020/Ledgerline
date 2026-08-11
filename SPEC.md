@@ -95,6 +95,22 @@ Checkable, specific:
    export).
 9. README setup instructions work on a clean machine (node ≥ 20 only prerequisite).
 
+## Tier 2 (added after the core definition of done was met)
+
+- **Live rule preview**: while composing a rule, show how many existing
+  transactions it would match, before saving. Prevents both dead rules and
+  overly-greedy patterns.
+- **Self-transfer detection**: find likely transfer pairs (equal and opposite
+  amounts on different accounts within a few days) and offer one-click
+  categorization as Transfers. The dashboard excludes the Transfers category from
+  income/spending/net, since money moved between your own accounts is neither.
+- **Dark mode**: follow `prefers-color-scheme` with a palette tuned for the same
+  ledger identity.
+
+Tier 2 definition of done: each feature test-covered at the logic level, the
+transfer exclusion reflected in dashboard tests, and the full pipeline
+(lint/format/typecheck/test/build/e2e) still green.
+
 ## Alternatives considered and rejected
 
 1. **Flaky-test detective (parses JUnit XML across CI runs, ranks flaky tests)** —

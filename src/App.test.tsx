@@ -182,6 +182,74 @@ describe('App integration', () => {
     }
   });
 
+  it('shows a live match preview while composing a rule', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await importDemoStatement(user);
+    await user.click(screen.getByRole('tab', { name: 'Rules' }));
+    await user.type(screen.getByLabelText('Pattern'), 'comcast');
+    expect(
+      await screen.findByText(/Matches 1 existing transaction \(0 currently uncategorized\)/),
+    ).toBeInTheDocument();
+    await user.clear(screen.getByLabelText('Pattern'));
+    await user.type(screen.getByLabelText('Pattern'), 'zzz-nothing');
+    expect(await screen.findByText(/matches no existing transactions/i)).toBeInTheDocument();
+  });
+
+  it('detects self-transfers, categorizes them on click, and excludes them from the dashboard', async () => {
+    const seed = {
+      version: 1,
+      rules: [],
+      budgets: {},
+      transactions: [
+        {
+          id: 'out1',
+          date: '2024-01-10',
+          description: 'ONLINE TRANSFER TO SAVINGS',
+          amount: -50000,
+          account: 'checking',
+          category: null,
+          categorySource: null,
+        },
+        {
+          id: 'in1',
+          date: '2024-01-11',
+          description: 'ONLINE TRANSFER FROM CHECKING',
+          amount: 50000,
+          account: 'savings',
+          category: null,
+          categorySource: null,
+        },
+        {
+          id: 'spend1',
+          date: '2024-01-12',
+          description: 'GROCERY STORE',
+          amount: -2000,
+          account: 'checking',
+          category: null,
+          categorySource: null,
+        },
+      ],
+    };
+    window.localStorage.setItem('ledgerline/state', JSON.stringify(seed));
+
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('tab', { name: 'Transactions' }));
+    expect(screen.getByText(/2 transactions look like transfers/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Categorize as Transfers' }));
+    expect(await screen.findByText(/2 transactions categorized as Transfers/)).toBeInTheDocument();
+    expect(screen.queryByText(/look like transfers/)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'Dashboard' }));
+    expect(
+      screen.getByText(/2 transactions categorized as Transfers are excluded/),
+    ).toBeInTheDocument();
+    // Spending should be only the grocery 20.00, not the 500.00 transfer.
+    expect(screen.getByText(/Spending · Jan 2024/).parentElement).toHaveTextContent('20.00');
+  });
+
   it('filters transactions by search text', async () => {
     const user = userEvent.setup();
     render(<App />);

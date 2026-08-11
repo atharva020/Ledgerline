@@ -71,6 +71,21 @@ Dev:
   a bespoke parser anyway), no chart library, no state-management library (one
   hook suffices), no router (five tabs, in-page state).
 
+## Tier 2 decisions
+
+- **Live rule preview** reuses `ruleMatches` directly in the Rules form — no new
+  engine surface, so the preview can never disagree with the real behavior.
+- **Transfer detection** (`transfers.ts`) pairs equal-and-opposite amounts on
+  different accounts within 3 days, greedily, skipping anything already
+  categorized as Transfers. It only _suggests_; the user confirms with one click,
+  which applies a manual categorization (so rules never undo it). The dashboard
+  excludes the Transfers category from income/spending/net — money moved between
+  your own accounts is neither — and says so when the exclusion is active.
+- **Dark mode** follows `prefers-color-scheme` only; a manual toggle would need a
+  persisted preference and didn't earn its complexity yet. Element-level dark
+  overrides live at the end of the stylesheet so they beat base rules at equal
+  specificity (that ordering bug was caught by screenshot review, not tests).
+
 ## Known limitations
 
 - **localStorage caps (~5 MB)** bound the ledger to roughly 10–20k transactions.

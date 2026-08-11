@@ -96,6 +96,13 @@ try {
   await page.getByText('Monthly cash flow').waitFor();
   await page.screenshot({ path: `${SHOT_DIR}07-mobile-dashboard.png`, fullPage: true });
 
+  // Dark mode render (same session, emulated color scheme).
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.getByRole('tab', { name: 'Dashboard' }).click();
+  await page.getByText('Monthly cash flow').waitFor();
+  await page.screenshot({ path: `${SHOT_DIR}08-dark-dashboard.png` });
+
   if (consoleErrors.length > 0) {
     fail(`Console errors during session:\n${consoleErrors.join('\n')}`);
   } else {

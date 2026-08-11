@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { newRuleId, validateRulePattern } from '../lib/rules.ts';
+import { useMemo, useState } from 'react';
+import { newRuleId, ruleMatches, validateRulePattern } from '../lib/rules.ts';
 import type { AppState } from '../lib/storage.ts';
 import type { Rule, RuleMatchType } from '../lib/types.ts';
 import type { AppActions } from '../state/useAppState.ts';
@@ -67,6 +67,32 @@ export function RulesPanel({ state, actions }: Props) {
     if (max !== undefined) rule.maxAmount = max;
     return rule;
   }
+
+  const preview = useMemo(() => {
+    if (draft.pattern.trim() === '' || validateRulePattern(draft.matchType, draft.pattern)) {
+      return null;
+    }
+    const min = draftAmountToCents(draft.minAmount);
+    const max = draftAmountToCents(draft.maxAmount);
+    if (min === 'invalid' || max === 'invalid') return null;
+    const probe: Rule = {
+      id: 'preview',
+      matchType: draft.matchType,
+      pattern: draft.pattern.trim(),
+      category: 'preview',
+      enabled: true,
+      ...(min !== undefined ? { minAmount: min } : {}),
+      ...(max !== undefined ? { maxAmount: max } : {}),
+    };
+    let matches = 0;
+    let uncategorized = 0;
+    for (const t of state.transactions) {
+      if (!ruleMatches(probe, t)) continue;
+      matches += 1;
+      if (t.categorySource !== 'manual' && t.category === null) uncategorized += 1;
+    }
+    return { matches, uncategorized };
+  }, [draft, state.transactions]);
 
   function submitDraft() {
     const result = buildRule(draft, editingId ?? newRuleId());
@@ -190,6 +216,14 @@ export function RulesPanel({ state, actions }: Props) {
           {draftError && (
             <p className="error-text" role="alert">
               {draftError}
+            </p>
+          )}
+          {preview && (
+            <p className="muted small" aria-live="polite">
+              {preview.matches === 0
+                ? 'This pattern matches no existing transactions.'
+                : `Matches ${preview.matches} existing transaction${preview.matches === 1 ? '' : 's'}` +
+                  ` (${preview.uncategorized} currently uncategorized).`}
             </p>
           )}
         </form>
