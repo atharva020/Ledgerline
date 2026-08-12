@@ -14,6 +14,9 @@ export default defineConfig({
         // The promo page and social-card images are for first-time visitors
         // and crawlers; keep them out of the app's offline precache.
         globIgnores: ['**/promo*', '**/share*', '**/og.png', '**/fonts/**'],
+        // Never answer /promo navigations with the cached app shell — the
+        // promo page is a real document, not an SPA route.
+        navigateFallbackDenylist: [/^\/promo/],
       },
       manifest: {
         name: 'Ledgerline — local-first bank statement analyzer',
